@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8B46D9" />
+  <title>STS Scanner & Rekapitulasi — Bapenda Provinsi Gorontalo</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: '#8B46D9',
+              secondary: '#DF82F6',
+              info: '#29A8DF',
+              tint: '#F4EEFE',
+              canvas: '#F3F2F8',
+              content: '#F8F8FC',
+              heading: '#1E1B2E',
+              body: '#524E66',
+              muted: '#9A96AD',
+              success: '#22B07D',
+              warning: '#F27A54',
+              border: '#EFEFF5'
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px rgba(139, 70, 217, 0.05)',
+            glow: '0 10px 30px rgba(139, 70, 217, 0.22)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- PDF.js (Ekstraksi Teks PDF Langsung di Browser) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- ExcelJS (Ekspor Excel .xlsx dengan 2 Sheet, Styling & Rumus Dinamis) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+
+  <style>
+    /* Full-Page Blogger Overlay agar menutupi seluruh elemen template bawaan */
+    #sts-blogger-root {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background-color: #F3F2F8;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #524E66;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar Halus */
+    #sts-blogger-root ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    #sts-blogger-root ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #sts-blogger-root ::-webkit-scrollbar-thumb {
+      background: #D8CEF0;
+      border-radius: 9999px;
+    }
+    #sts-blogger-root ::-webkit-scrollbar-thumb:hover {
+      background: #8B46D9;
+    }
+
+    /* Animasi Garis Laser Scanner Kamera */
+    @keyframes scanLaser {
+      0% { top: 8%; opacity: 0.4; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.4; }
+    }
+    .scanner-laser {
+      animation: scanLaser 2.4s ease-in-out infinite;
+    }
+
+    /* Transisi Tab & Kartu */
+    .nav-item-active {
+      color: #8B46D9 !important;
+      font-weight: 600;
+      background-color: #F4EEFE;
+    }
+    .nav-item-active svg {
+      color: #8B46D9 !important;
+    }
+
+    /* Animasi Toast */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Thumbnail Tersembunyi untuk Postingan Blogger -->
+  <div style="display:none;">
+    <img src="https://placehold.co/800x450/8B46D9/FFFFFF?text=STS+Scanner+Bapenda+Gorontalo" alt="Aplikasi Scanner & Rekapitulasi STS Bapenda Provinsi Gorontalo" />
+  </div>
+
+  <!-- ROOT CONTAINER FULL-PAGE BLOGGER -->
+  <div id="sts-blogger-root">
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100020] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- ==================== 1. HALAMAN LOGIN ==================== -->
+    <section id="login-view" class="min-h-screen w-full flex items-center justify-center p-4 bg-[#F3F2F8]">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-soft p-7 sm:p-9 border border-[#EFEFF5]">
+        <!-- Brand Header -->
+        <div class="flex flex-col items-center text-center mb-7">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B46D9] to-[#DF82F6] flex items-center justify-center text-white shadow-glow mb-4">
+            <i data-lucide="scan-line" class="w-7 h-7"></i>
+          </div>
+          <h1 class="text-xl font-bold text-[#1E1B2E] tracking-tight">STS Scanner Pro</h1>
+          <p class="text-xs font-medium text-[#9A96AD] mt-1">Badan Pendapatan Daerah Provinsi Gorontalo</p>
+        </div>
+
+        <!-- Mode Indicator Badge -->
+        <div id="login-mode-badge" class="mb-5 px-3.5 py-2.5 rounded-xl bg-[#F4EEFE] text-[#8B46D9] text-xs font-medium flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span id="login-mode-text">Mode Preview Aktif — Login Admin: <b>admin</b> / <b>edudigital</b></span>
+        </div>
+
+        <!-- Form Login -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#1E1B2E] mb-1.5">Username Admin</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-[#9A96AD] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-sm text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9] focus:bg-white transition-all" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#1E1B2E] mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-[#9A96AD] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password"
+                class="w-full pl-10 pr-11 py-3 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-sm text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9] focus:bg-white transition-all" />
+              <button type="button" id="toggle-pwd-btn" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9A96AD] hover:text-[#8B46D9]">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-3.5 rounded-full bg-gradient-to-r from-[#8B46D9] to-[#A755E6] text-white font-semibold text-sm shadow-glow hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+            <span>Masuk ke Dashboard</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <p class="text-[11px] text-center text-[#9A96AD] mt-6">
+          Rekapitulasi PKB & BBNKB • Maks. 31 File PDF / Periode
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SHELL APLIKASI UTAMA ==================== -->
+    <div id="app-shell" class="hidden min-h-screen w-full p-0 md:p-4 lg:p-6">
+      <div class="max-w-[1440px] mx-auto bg-[#F8F8FC] md:rounded-3xl shadow-soft min-h-screen md:min-h-[calc(100vh-3rem)] flex flex-col md:flex-row overflow-hidden border border-[#EFEFF5]">
+
+        <!-- ===== DESKTOP SIDEBAR (KIRI) ===== -->
+        <aside class="hidden md:flex flex-col w-60 lg:w-64 bg-white border-r border-[#EFEFF5] p-5 shrink-0 justify-between">
+          <div>
+            <!-- Logo -->
+            <div class="flex items-center gap-2.5 px-2 mb-8">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8B46D9] to-[#DF82F6] flex items-center justify-center text-white shadow-sm">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-base font-extrabold text-[#8B46D9] leading-none">STS<span class="text-[#1E1B2E]">Scan</span></div>
+                <div class="text-[10px] font-medium text-[#9A96AD] mt-0.5">Bapenda Gorontalo</div>
+              </div>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="space-y-1.5" id="desktop-nav">
+              <button onclick="switchPage('dashboard')" data-page="dashboard"
+                class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#9A96AD] hover:bg-[#F8F8FC] hover:text-[#1E1B2E] transition-all">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                <span>Dashboard</span>
+              </button>
+              <button onclick="switchPage('scanner')" data-page="scanner"
+                class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#9A96AD] hover:bg-[#F8F8FC] hover:text-[#1E1B2E] transition-all">
+                <i data-lucide="scan-line" class="w-4 h-4"></i>
+                <span>Scanner STS</span>
+              </button>
+              <button onclick="switchPage('pkb')" data-page="pkb"
+                class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#9A96AD] hover:bg-[#F8F8FC] hover:text-[#1E1B2E] transition-all">
+                <i data-lucide="car" class="w-4 h-4"></i>
+                <span>Rekap PKB</span>
+              </button>
+              <button onclick="switchPage('bbnkb')" data-page="bbnkb"
+                class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#9A96AD] hover:bg-[#F8F8FC] hover:text-[#1E1B2E] transition-all">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Rekap BBNKB</span>
+              </button>
+              <button onclick="switchPage('settings')" data-page="settings"
+                class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#9A96AD] hover:bg-[#F8F8FC] hover:text-[#1E1B2E] transition-all">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Pengaturan</span>
+              </button>
+            </nav>
+          </div>
+
+          <!-- Kartu Status Kuota di Pojok Kiri Bawah (Ala Referensi UI) -->
+          <div class="bg-[#F4EEFE] rounded-2xl p-4 mt-6">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-9 h-9 rounded-xl bg-white text-[#8B46D9] flex items-center justify-center shadow-sm">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              </div>
+              <span id="sidebar-period-badge" class="text-[11px] font-bold text-[#8B46D9] bg-white px-2.5 py-1 rounded-full">Mei 2026</span>
+            </div>
+            <div class="text-xs font-bold text-[#1E1B2E]">Kuota Scan Periode</div>
+            <div class="text-[11px] text-[#524E66] mt-0.5 tabular-nums" id="sidebar-quota-text">PKB: 0/31 • BBNKB: 0/31</div>
+            <button onclick="switchPage('scanner')" class="mt-3 w-full py-2 rounded-full bg-white text-[#8B46D9] text-xs font-semibold hover:bg-[#8B46D9] hover:text-white transition-all flex items-center justify-center gap-1">
+              <span>Mulai Scan</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </aside>
+
+        <!-- ===== AREA KONTEN UTAMA ===== -->
+        <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-6">
+
+          <!-- TOP HEADER BAR -->
+          <header class="sticky top-0 z-30 bg-[#F8F8FC]/90 backdrop-blur-md px-4 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-[#EFEFF5]/70">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="md:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B46D9] to-[#DF82F6] flex items-center justify-center text-white shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div class="truncate">
+                <h2 id="page-title" class="text-lg sm:text-xl font-bold text-[#1E1B2E] tracking-tight truncate">Dashboard Rekapan</h2>
+                <p class="text-[11px] text-[#9A96AD] hidden sm:block">Pemindaian & Rekapitulasi STS Gabungan Provinsi Gorontalo</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+              <!-- Filter Periode Bulan -->
+              <div class="flex items-center bg-white border border-[#EFEFF5] rounded-full px-3 py-1.5 shadow-sm">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#8B46D9] mr-1.5"></i>
+                <select id="global-period-select" onchange="onPeriodChange(this.value)"
+                  class="text-xs font-semibold text-[#1E1B2E] bg-transparent focus:outline-none cursor-pointer pr-1">
+                  <option value="2026-05">Mei 2026</option>
+                </select>
+              </div>
+
+              <!-- Search Bar (Desktop) -->
+              <div class="relative hidden lg:block">
+                <input type="text" id="global-search" oninput="renderAllViews()" placeholder="Cari tanggal (2026-05...)"
+                  class="w-48 xl:w-56 pl-4 pr-9 py-2 rounded-full bg-white border border-[#EFEFF5] text-xs text-[#1E1B2E] placeholder-[#9A96AD] focus:outline-none focus:border-[#8B46D9]" />
+                <i data-lucide="search" class="w-3.5 h-3.5 text-[#9A96AD] absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+              </div>
+
+              <!-- Sync Button -->
+              <button onclick="syncFromServer()" title="Sinkronkan Data"
+                class="w-9 h-9 rounded-full bg-white border border-[#EFEFF5] flex items-center justify-center text-[#524E66] hover:text-[#8B46D9] hover:border-[#8B46D9] transition-all">
+                <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+              </button>
+
+              <!-- Admin Profile & Logout -->
+              <div class="flex items-center gap-2 pl-1">
+                <div class="w-9 h-9 rounded-full bg-[#F4EEFE] border border-[#8B46D9]/20 flex items-center justify-center text-[#8B46D9] font-bold text-xs">
+                  AD
+                </div>
+                <button onclick="confirmLogout()" title="Keluar"
+                  class="w-8 h-8 rounded-full bg-white border border-[#EFEFF5] flex items-center justify-center text-[#9A96AD] hover:text-[#F27A54] hover:border-[#F27A54] transition-all">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+          <main id="page-dashboard" class="page-section p-4 sm:p-6 space-y-5">
+
+            <!-- Mobile Priority CTA Scan Card -->
+            <div class="md:hidden bg-gradient-to-br from-[#8B46D9] to-[#B05AE8] rounded-3xl p-5 text-white shadow-glow flex items-center justify-between gap-4">
+              <div>
+                <div class="text-[11px] font-medium text-white/80">Kuota Periode Aktif</div>
+                <div class="text-base font-bold mt-0.5">Scan Kamera / Upload PDF</div>
+                <div class="text-xs text-white/90 mt-1 tabular-nums" id="mobile-cta-quota">Terpakai: 0 / 31 File</div>
+              </div>
+              <button onclick="switchPage('scanner')" class="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-xs font-bold whitespace-nowrap transition-all">
+                Scan Sekarang
+              </button>
+            </div>
+
+            <!-- BENTO ROW 1: Overview 4 KPI (Kiri 8 col) + Status & Quick Filter (Kanan 4 col) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+              <!-- Overview 4 KPI Cards -->
+              <div class="xl:col-span-8 bg-white rounded-3xl p-5 shadow-soft">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold text-[#1E1B2E]">Ringkasan Utama Pendapatan</h3>
+                  <div class="flex items-center gap-1 bg-[#F8F8FC] p-1 rounded-full">
+                    <button onclick="setDashFilter('ALL')" data-dash-filter="ALL" class="dash-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-[#8B46D9] text-white transition-all">Gabungan</button>
+                    <button onclick="setDashFilter('PKB')" data-dash-filter="PKB" class="dash-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold text-[#9A96AD] hover:text-[#1E1B2E] transition-all">PKB</button>
+                    <button onclick="setDashFilter('BBNKB')" data-dash-filter="BBNKB" class="dash-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold text-[#9A96AD] hover:text-[#1E1B2E] transition-all">BBNKB</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  <!-- KPI 1: Pokok -->
+                  <div class="bg-[#F8F8FC] rounded-2xl p-4 hover:bg-[#F4EEFE]/60 transition-all">
+                    <div class="text-xs font-semibold text-[#1E1B2E]">Pendapatan Pokok</div>
+                    <div class="text-[11px] text-[#9A96AD] mt-0.5">Total Pokok</div>
+                    <div class="mt-3 flex items-end justify-between gap-1">
+                      <div id="kpi-pokok" class="text-base sm:text-lg font-extrabold text-[#1E1B2E] tabular-nums leading-tight">Rp 0</div>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-[#22B07D] tabular-nums">
+                      <i data-lucide="trending-up" class="w-3 h-3"></i>
+                      <span id="kpi-pokok-pct">0.00%</span>
+                    </div>
+                  </div>
+
+                  <!-- KPI 2: Denda -->
+                  <div class="bg-[#F8F8FC] rounded-2xl p-4 hover:bg-[#F4EEFE]/60 transition-all">
+                    <div class="text-xs font-semibold text-[#1E1B2E]">Pendapatan Denda</div>
+                    <div class="text-[11px] text-[#9A96AD] mt-0.5">Total Denda</div>
+                    <div class="mt-3 flex items-end justify-between gap-1">
+                      <div id="kpi-denda" class="text-base sm:text-lg font-extrabold text-[#1E1B2E] tabular-nums leading-tight">Rp 0</div>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-[#F27A54] tabular-nums">
+                      <i data-lucide="percent" class="w-3 h-3"></i>
+                      <span id="kpi-denda-pct">0.00%</span>
+                    </div>
+                  </div>
+
+                  <!-- KPI 3: Grand Total -->
+                  <div class="bg-[#F8F8FC] rounded-2xl p-4 hover:bg-[#F4EEFE]/60 transition-all">
+                    <div class="text-xs font-semibold text-[#1E1B2E]">Total Keseluruhan</div>
+                    <div class="text-[11px] text-[#9A96AD] mt-0.5">Pokok + Denda</div>
+                    <div class="mt-3 flex items-end justify-between gap-1">
+                      <div id="kpi-total" class="text-base sm:text-lg font-extrabold text-[#8B46D9] tabular-nums leading-tight">Rp 0</div>
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-[#29A8DF] tabular-nums">
+                      <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                      <span id="kpi-valid-count">0 Valid</span>
+                    </div>
+                  </div>
+
+                  <!-- KPI 4: Hari Transaksi -->
+                  <div class="bg-[#F8F8FC] rounded-2xl p-4 hover:bg-[#F4EEFE]/60 transition-all">
+                    <div class="text-xs font-semibold text-[#1E1B2E]">Hari Transaksi</div>
+                    <div class="text-[11px] text-[#9A96AD] mt-0.5">Maks. 31 / Bulan</div>
+                    <div class="mt-3 flex items-end justify-between gap-1">
+                      <div id="kpi-days" class="text-xl font-extrabold text-[#1E1B2E] tabular-nums leading-tight">0</div>
+                      <span class="text-[11px] font-semibold text-[#9A96AD]">Hari</span>
+                    </div>
+                    <div class="mt-1.5 text-[11px] font-medium text-[#524E66] truncate" id="kpi-avg-day">Rata-rata: Rp 0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Related Chips & Quick Export (Ala Related Concern) -->
+              <div class="xl:col-span-4 bg-white rounded-3xl p-5 shadow-soft flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-[#1E1B2E]">Status & Ekspor Cepat</h3>
+                    <span class="text-[11px] font-semibold text-[#8B46D9] bg-[#F4EEFE] px-2.5 py-1 rounded-full">2 Sheet Excel</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-3 py-1 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-xs font-medium">Filter 4 Data Utama</span>
+                    <span class="px-3 py-1 rounded-full bg-[#FDE7FF] text-[#C84EE8] text-xs font-medium">Validasi Otomatis</span>
+                    <span class="px-3 py-1 rounded-full bg-[#E8F6FC] text-[#29A8DF] text-xs font-medium">Maks. 31 PDF</span>
+                    <span class="px-3 py-1 rounded-full bg-[#E8F8F2] text-[#22B07D] text-xs font-medium">Rumus Excel Aktif</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button onclick="exportToExcel('PKB')"
+                    class="py-2.5 px-3 rounded-full bg-[#F4EEFE] hover:bg-[#8B46D9] text-[#8B46D9] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Excel PKB</span>
+                  </button>
+                  <button onclick="exportToExcel('BBNKB')"
+                    class="py-2.5 px-3 rounded-full bg-[#E8F6FC] hover:bg-[#29A8DF] text-[#29A8DF] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Excel BBNKB</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- BENTO ROW 2: Spline Line Chart (Kiri 8 col) + Vertical Bar Chart (Kanan 4 col) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+              <!-- Spline Chart Tren Harian -->
+              <div class="xl:col-span-8 bg-white rounded-3xl p-5 shadow-soft">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-[#1E1B2E]">Tren Penerimaan Harian</h3>
+                    <div class="flex items-center gap-4 mt-1">
+                      <span class="flex items-center gap-1.5 text-[11px] font-medium text-[#524E66]">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#8B46D9]"></span> PKB (Juta Rp)
+                      </span>
+                      <span class="flex items-center gap-1.5 text-[11px] font-medium text-[#524E66]">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#29A8DF]"></span> BBNKB (Juta Rp)
+                      </span>
+                    </div>
+                  </div>
+                  <span id="chart-period-label" class="text-xs font-semibold text-[#9A96AD]">Periode Mei 2026</span>
+                </div>
+                <div class="h-60 w-full">
+                  <canvas id="trendLineChart"></canvas>
+                </div>
+              </div>
+
+              <!-- Vertical Bar Chart Perbandingan Komponen -->
+              <div class="xl:col-span-4 bg-white rounded-3xl p-5 shadow-soft">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-[#1E1B2E]">Komposisi Penerimaan</h3>
+                    <p class="text-[11px] text-[#9A96AD] mt-0.5">Perbandingan Pokok & Denda (Juta Rp)</p>
+                  </div>
+                </div>
+                <div class="h-60 w-full">
+                  <canvas id="compositionBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- BENTO ROW 3: Statistik & Riwayat Terbaru (Kiri 8 col) + Featured Gradient Scan Card (Kanan 4 col) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+              <!-- Kartu Statistik Tertinggi / Terendah / Terbaru -->
+              <div class="xl:col-span-8 bg-white rounded-3xl p-5 shadow-soft">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold text-[#1E1B2E]">Sorotan Statistik & Scan Terbaru</h3>
+                  <button onclick="switchPage('pkb')" class="text-xs font-semibold text-[#8B46D9] hover:underline">Lihat Semua →</button>
+                </div>
+                <div id="dashboard-highlights" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <!-- Diisi dinamis via JS -->
+                </div>
+              </div>
+
+              <!-- Featured Purple Gradient Action Card (Desktop & Tablet) -->
+              <div class="xl:col-span-4 bg-gradient-to-br from-[#8B46D9] via-[#9D50E2] to-[#B664EC] rounded-3xl p-6 text-white shadow-glow flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10"></div>
+                <div class="absolute -left-6 -bottom-6 w-24 h-24 rounded-full bg-white/10"></div>
+
+                <div class="relative z-10 flex items-start justify-between gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+                    <i data-lucide="scan-text" class="w-6 h-6 text-white"></i>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[11px] text-white/80 font-medium">Status Kuota Batch</div>
+                    <div id="desktop-cta-quota" class="text-sm font-bold tabular-nums mt-0.5">0 / 31 File</div>
+                  </div>
+                </div>
+
+                <div class="relative z-10 mt-5">
+                  <div class="text-base font-bold leading-snug">Pindai Dokumen STS Baru</div>
+                  <p class="text-xs text-white/80 mt-1">Kamera HP real-time atau unggah batch hingga 31 file PDF sekaligus.</p>
+                  <button onclick="switchPage('scanner')"
+                    class="mt-4 w-full py-2.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-xs font-bold transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>Buka Scanner Sekarang</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- BENTO ROW 4: REKAPITULASI KESELURUHAN TAHUNAN (JANUARI s.d. DESEMBER) -->
+            <div class="bg-white rounded-3xl shadow-soft overflow-hidden">
+              <div class="p-5 border-b border-[#EFEFF5] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-[11px] font-bold">Rekap Tahunan</span>
+                    <span id="annual-year-badge" class="px-2.5 py-1 rounded-full bg-[#F8F8FC] text-[#524E66] text-[11px] font-bold tabular-nums">Tahun 2026</span>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-[#1E1B2E] mt-1.5">Total Hitungan Keseluruhan Bulan Januari s.d. Desember</h3>
+                  <p class="text-[11px] text-[#9A96AD]">Akumulasi otomatis seluruh data STS PKB & BBNKB sepanjang 12 bulan pada tahun terpilih.</p>
+                </div>
+
+                <!-- 3 Kartu Ringkasan Cepat Tahunan -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+                  <div class="bg-[#F4EEFE]/70 rounded-2xl px-4 py-2.5">
+                    <div class="text-[10px] font-semibold text-[#8B46D9]">Total PKB (Jan–Des)</div>
+                    <div id="annual-pkb-total" class="text-sm font-extrabold text-[#1E1B2E] tabular-nums mt-0.5">Rp 0</div>
+                  </div>
+                  <div class="bg-[#E8F6FC]/80 rounded-2xl px-4 py-2.5">
+                    <div class="text-[10px] font-semibold text-[#29A8DF]">Total BBNKB (Jan–Des)</div>
+                    <div id="annual-bbnkb-total" class="text-sm font-extrabold text-[#1E1B2E] tabular-nums mt-0.5">Rp 0</div>
+                  </div>
+                  <div class="bg-gradient-to-r from-[#8B46D9] to-[#A755E6] rounded-2xl px-4 py-2.5 text-white">
+                    <div class="text-[10px] font-semibold text-white/85">Grand Total (Jan–Des)</div>
+                    <div id="annual-grand-total" class="text-sm font-extrabold tabular-nums mt-0.5">Rp 0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabel Rincian 12 Bulan (Januari s.d. Desember) -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[820px]">
+                  <thead>
+                    <tr class="bg-[#F8F8FC] text-[11px] font-bold text-[#9A96AD] uppercase tracking-wider">
+                      <th class="py-3.5 px-4">Bulan</th>
+                      <th class="py-3.5 px-4 text-right">Pendapatan PKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Denda PKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Pendapatan BBNKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Denda BBNKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Total Bulanan (Rp)</th>
+                      <th class="py-3.5 px-4 text-center">Hari Scan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="annual-table-body" class="divide-y divide-[#EFEFF5] text-xs font-medium text-[#524E66] tabular-nums"></tbody>
+                  <tfoot id="annual-table-foot" class="bg-[#F4EEFE]/70 font-bold text-xs text-[#1E1B2E] tabular-nums"></tfoot>
+                </table>
+              </div>
+            </div>
+          </main>
+
+          <!-- ==================== PAGE 2: SCANNER STS ==================== -->
+          <main id="page-scanner" class="page-section hidden p-4 sm:p-6 space-y-5">
+
+            <!-- Header Kuota & Mode Switcher -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-[11px] font-bold">Filter Ketat Aktif</span>
+                  <span id="scanner-quota-pill" class="px-3 py-1 rounded-full bg-[#E8F8F2] text-[#22B07D] text-[11px] font-bold tabular-nums">Terpakai: PKB 0/31 | BBNKB 0/31</span>
+                </div>
+                <h3 class="text-base font-bold text-[#1E1B2E] mt-2">Pemindai Dokumen STS (PKB & BBNKB)</h3>
+                <p class="text-xs text-[#9A96AD] mt-0.5">Hanya membaca Tanggal Pembayaran, Pendapatan Pokok, Denda, dan Jumlah Total. Tabel rincian otomatis diabaikan.</p>
+              </div>
+
+              <!-- Switch Mode: Batch PDF vs Kamera HP -->
+              <div class="flex bg-[#F8F8FC] p-1.5 rounded-full self-start md:self-center shrink-0">
+                <button onclick="setScannerMode('batch')" id="btn-mode-batch"
+                  class="px-4 py-2 rounded-full text-xs font-bold bg-[#8B46D9] text-white transition-all flex items-center gap-1.5">
+                  <i data-lucide="files" class="w-3.5 h-3.5"></i>
+                  <span>Upload Batch PDF</span>
+                </button>
+                <button onclick="setScannerMode('camera')" id="btn-mode-camera"
+                  class="px-4 py-2 rounded-full text-xs font-bold text-[#524E66] hover:text-[#1E1B2E] transition-all flex items-center gap-1.5">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Kamera HP</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- MODE A: UPLOAD BATCH PDF / FOTO (MAKSIMAL 31 FILE) -->
+            <div id="scanner-mode-batch" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-soft">
+                <div id="dropzone"
+                  class="border-2 border-dashed border-[#D8CEF0] hover:border-[#8B46D9] bg-[#F8F8FC] hover:bg-[#F4EEFE]/40 rounded-2xl p-8 text-center transition-all cursor-pointer">
+                  <input type="file" id="batch-file-input" multiple accept=".pdf,image/*" class="hidden" />
+                  <div class="w-14 h-14 mx-auto rounded-2xl bg-[#F4EEFE] text-[#8B46D9] flex items-center justify-center mb-3">
+                    <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                  </div>
+                  <h4 class="text-sm font-bold text-[#1E1B2E]">Pilih atau Seret File PDF / Foto STS</h4>
+                  <p class="text-xs text-[#9A96AD] mt-1 max-w-sm mx-auto">
+                    Mendukung unggah banyak file sekaligus (<b>maksimal 31 file PDF</b> per periode rekap). Otomatis memisahkan PKB dan BBNKB.
+                  </p>
+                  <button type="button" onclick="document.getElementById('batch-file-input').click()"
+                    class="mt-4 px-5 py-2.5 rounded-full bg-[#8B46D9] hover:bg-[#7A38C7] text-white text-xs font-bold shadow-sm transition-all">
+                    Pilih File PDF / Gambar
+                  </button>
+                </div>
+
+                <!-- Progress Bar Pemrosesan Batch -->
+                <div id="batch-progress-wrap" class="hidden mt-5 bg-[#F8F8FC] rounded-2xl p-4 border border-[#EFEFF5]">
+                  <div class="flex items-center justify-between text-xs font-semibold text-[#1E1B2E] mb-2">
+                    <span id="batch-progress-label">Memproses file...</span>
+                    <span id="batch-progress-pct" class="tabular-nums text-[#8B46D9]">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-[#EFEFF5] rounded-full overflow-hidden">
+                    <div id="batch-progress-bar" class="h-full bg-gradient-to-r from-[#8B46D9] to-[#DF82F6] rounded-full transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                  <p id="batch-progress-detail" class="text-[11px] text-[#9A96AD] mt-2 truncate"></p>
+                </div>
+
+                <!-- Daftar Log Hasil Ekstraksi Sesi Ini -->
+                <div class="mt-5">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-xs font-bold text-[#1E1B2E] uppercase tracking-wider">Hasil Pembacaan Sesi Ini</h4>
+                    <button onclick="clearSessionLog()" class="text-[11px] font-semibold text-[#9A96AD] hover:text-[#F27A54]">Bersihkan Log</button>
+                  </div>
+                  <div id="scan-session-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                    <div class="text-center py-8 text-xs text-[#9A96AD] bg-[#F8F8FC] rounded-2xl">
+                      Belum ada file yang dipindai pada sesi ini.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel Input / Koreksi Cepat & Info Filter -->
+              <div class="lg:col-span-5 space-y-5">
+                <div class="bg-white rounded-3xl p-5 shadow-soft">
+                  <h4 class="text-sm font-bold text-[#1E1B2E] mb-1">Input / Verifikasi Manual</h4>
+                  <p class="text-[11px] text-[#9A96AD] mb-4">Gunakan form ini jika ingin menambah data STS manual atau menguji validasi matematika.</p>
+                  <form id="manual-sts-form" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Jenis STS</label>
+                        <select id="man-jenis" class="w-full px-3 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9]">
+                          <option value="PKB">STS PKB</option>
+                          <option value="BBNKB">STS BBNKB</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Tanggal Pembayaran</label>
+                        <input type="date" id="man-tanggal" required class="w-full px-3 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9]" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Jumlah Pendapatan Pokok (Rp)</label>
+                      <input type="number" id="man-pokok" required min="0" placeholder="Contoh: 42336991" oninput="updateManualValidation()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold text-[#1E1B2E] tabular-nums focus:outline-none focus:border-[#8B46D9]" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Jumlah Pendapatan Denda (Rp)</label>
+                      <input type="number" id="man-denda" required min="0" placeholder="Contoh: 3129960" oninput="updateManualValidation()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold text-[#1E1B2E] tabular-nums focus:outline-none focus:border-[#8B46D9]" />
+                    </div>
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <label class="text-[11px] font-semibold text-[#1E1B2E]">Jumlah Total (Rp)</label>
+                        <span id="man-valid-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8F8FC] text-[#9A96AD]">Menunggu angka</span>
+                      </div>
+                      <input type="number" id="man-total" required min="0" placeholder="Contoh: 45466951" oninput="updateManualValidation()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold text-[#1E1B2E] tabular-nums focus:outline-none focus:border-[#8B46D9]" />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-full bg-[#8B46D9] hover:bg-[#7A38C7] text-white text-xs font-bold transition-all">
+                      Simpan ke Dashboard Rekap
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Info Target Ekstraksi -->
+                <div class="bg-[#F4EEFE] rounded-3xl p-5">
+                  <div class="flex items-center gap-2 text-[#8B46D9] font-bold text-xs mb-2">
+                    <i data-lucide="filter" class="w-4 h-4"></i>
+                    <span>Target Pembacaan Ketat</span>
+                  </div>
+                  <ul class="text-[11px] text-[#524E66] space-y-1.5 list-disc pl-4">
+                    <li><b>PKB:</b> Baris <i>"Untuk Pembayaran PKB"</i> + 3 baris ringkasan akhir (Pendapatan PKB, Denda PKB, Jumlah Total).</li>
+                    <li><b>BBNKB:</b> Baris <i>"Untuk Pembayaran"</i> + 3 baris ringkasan akhir (Pendapatan BBNKB, Denda BBNKB, Jumlah Total).</li>
+                    <li>Seluruh tabel kode rekening, jenis kendaraan, & rincian per Samsat otomatis diabaikan.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODE B: KAMERA HP REAL-TIME -->
+            <div id="scanner-mode-camera" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-7 bg-[#1E1B2E] rounded-3xl overflow-hidden shadow-soft relative min-h-[420px] flex flex-col justify-between">
+                <!-- Video Stream -->
+                <video id="camera-video" autoplay playsinline class="w-full h-full object-cover absolute inset-0"></video>
+                <canvas id="camera-canvas" class="hidden"></canvas>
+
+                <!-- Scanner Overlay Frame -->
+                <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-6 pointer-events-none">
+                  <div class="w-full max-w-md aspect-[4/3] border-2 border-white/40 rounded-2xl relative overflow-hidden">
+                    <!-- Sudut Bingkai -->
+                    <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#DF82F6] rounded-tl-xl"></div>
+                    <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#DF82F6] rounded-tr-xl"></div>
+                    <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#29A8DF] rounded-bl-xl"></div>
+                    <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#29A8DF] rounded-br-xl"></div>
+                    <!-- Garis Laser -->
+                    <div class="scanner-laser absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-[#29A8DF] to-transparent shadow-[0_0_12px_#29A8DF]"></div>
+                  </div>
+                  <p class="mt-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-[11px] text-white font-medium">
+                    Arahkan ke baris "Untuk Pembayaran" & Ringkasan Total STS
+                  </p>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="relative z-10 p-4 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-4">
+                  <button type="button" onclick="toggleCameraFlash()" id="btn-flash"
+                    class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white flex items-center justify-center transition-all" title="Flash">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                  </button>
+                  <button type="button" onclick="captureFromCamera()" id="btn-capture"
+                    class="px-6 py-3 rounded-full bg-gradient-to-r from-[#8B46D9] to-[#DF82F6] text-white font-bold text-xs shadow-glow flex items-center gap-2 active:scale-95 transition-all">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>Ambil Foto & Scan</span>
+                  </button>
+                  <button type="button" onclick="stopCamera(); setScannerMode('batch');"
+                    class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white flex items-center justify-center transition-all" title="Tutup Kamera">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Hasil Scan Kamera -->
+              <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-soft flex flex-col justify-between">
+                <div>
+                  <h4 class="text-sm font-bold text-[#1E1B2E] mb-1">Hasil Pemindaian Kamera</h4>
+                  <p class="text-xs text-[#9A96AD] mb-4">Menggunakan Gemini Vision API (jika API Key aktif di Pengaturan) untuk mengekstrak 4 data utama secara presisi.</p>
+                  <div id="camera-result-box" class="bg-[#F8F8FC] rounded-2xl p-4 text-xs text-[#9A96AD] text-center py-10">
+                    Ambil foto dokumen STS menggunakan kamera belakang untuk melihat hasil ekstraksi di sini.
+                  </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-[#EFEFF5] flex items-center justify-between text-[11px] text-[#9A96AD]">
+                  <span id="camera-api-status">Status Vision API: Cek Pengaturan</span>
+                  <button onclick="switchPage('settings')" class="text-[#8B46D9] font-semibold hover:underline">Atur API Key</button>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- ==================== PAGE 3: REKAP PKB ==================== -->
+          <main id="page-pkb" class="page-section hidden p-4 sm:p-6 space-y-5">
+            <!-- Header & Action Bar -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-[11px] font-bold">STS PKB</span>
+                  <span id="pkb-quota-badge" class="px-2.5 py-1 rounded-full bg-[#F8F8FC] text-[#524E66] text-[11px] font-semibold tabular-nums">0 / 31 Hari</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-[#1E1B2E] mt-1.5">Rekapitulasi Pendapatan PKB</h3>
+                <p id="pkb-subtitle" class="text-xs text-[#9A96AD]">Periode Pembayaran: 01 s.d. 31 Mei 2026</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="switchPage('scanner')" class="px-4 py-2.5 rounded-full bg-[#F4EEFE] text-[#8B46D9] hover:bg-[#8B46D9] hover:text-white text-xs font-bold transition-all flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Tambah Scan</span>
+                </button>
+                <button onclick="exportToExcel('PKB')" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#8B46D9] to-[#A755E6] text-white text-xs font-bold shadow-glow hover:opacity-95 transition-all flex items-center gap-1.5">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Download Excel PKB (.xlsx)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Statistik Ringkas PKB -->
+            <div id="pkb-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+            <!-- Tabel Rincian Harian PKB -->
+            <div class="bg-white rounded-3xl shadow-soft overflow-hidden">
+              <div class="p-5 border-b border-[#EFEFF5] flex items-center justify-between">
+                <h4 class="text-sm font-bold text-[#1E1B2E]">Rincian Harian PKB (Urut Tanggal)</h4>
+                <button onclick="confirmResetCategory('PKB')" class="text-xs font-semibold text-[#F27A54] hover:underline flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Reset PKB</span>
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[760px]">
+                  <thead>
+                    <tr class="bg-[#F8F8FC] text-[11px] font-bold text-[#9A96AD] uppercase tracking-wider">
+                      <th class="py-3.5 px-4">No</th>
+                      <th class="py-3.5 px-4">Tanggal</th>
+                      <th class="py-3.5 px-4 text-right">Pendapatan PKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Denda PKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Total Pendapatan (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Kontribusi</th>
+                      <th class="py-3.5 px-4 text-right">Rasio Denda</th>
+                      <th class="py-3.5 px-4 text-center">Status</th>
+                      <th class="py-3.5 px-4 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pkb-table-body" class="divide-y divide-[#EFEFF5] text-xs font-medium text-[#524E66] tabular-nums"></tbody>
+                  <tfoot id="pkb-table-foot" class="bg-[#F4EEFE]/60 font-bold text-xs text-[#1E1B2E] tabular-nums"></tfoot>
+                </table>
+              </div>
+            </div>
+          </main>
+
+          <!-- ==================== PAGE 4: REKAP BBNKB ==================== -->
+          <main id="page-bbnkb" class="page-section hidden p-4 sm:p-6 space-y-5">
+            <!-- Header & Action Bar -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-[#E8F6FC] text-[#29A8DF] text-[11px] font-bold">STS BBNKB</span>
+                  <span id="bbnkb-quota-badge" class="px-2.5 py-1 rounded-full bg-[#F8F8FC] text-[#524E66] text-[11px] font-semibold tabular-nums">0 / 31 Hari</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-[#1E1B2E] mt-1.5">Rekapitulasi Pendapatan BBNKB</h3>
+                <p id="bbnkb-subtitle" class="text-xs text-[#9A96AD]">Periode Pembayaran: 01 s.d. 31 Mei 2026</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="switchPage('scanner')" class="px-4 py-2.5 rounded-full bg-[#E8F6FC] text-[#29A8DF] hover:bg-[#29A8DF] hover:text-white text-xs font-bold transition-all flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Tambah Scan</span>
+                </button>
+                <button onclick="exportToExcel('BBNKB')" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#29A8DF] to-[#46BBEA] text-white text-xs font-bold shadow-md hover:opacity-95 transition-all flex items-center gap-1.5">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Download Excel BBNKB (.xlsx)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Statistik Ringkas BBNKB -->
+            <div id="bbnkb-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+            <!-- Tabel Rincian Harian BBNKB -->
+            <div class="bg-white rounded-3xl shadow-soft overflow-hidden">
+              <div class="p-5 border-b border-[#EFEFF5] flex items-center justify-between">
+                <h4 class="text-sm font-bold text-[#1E1B2E]">Rincian Harian BBNKB (Urut Tanggal)</h4>
+                <button onclick="confirmResetCategory('BBNKB')" class="text-xs font-semibold text-[#F27A54] hover:underline flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Reset BBNKB</span>
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[760px]">
+                  <thead>
+                    <tr class="bg-[#F8F8FC] text-[11px] font-bold text-[#9A96AD] uppercase tracking-wider">
+                      <th class="py-3.5 px-4">No</th>
+                      <th class="py-3.5 px-4">Tanggal</th>
+                      <th class="py-3.5 px-4 text-right">Pendapatan BBNKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Denda BBNKB (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Total Pendapatan (Rp)</th>
+                      <th class="py-3.5 px-4 text-right">Kontribusi</th>
+                      <th class="py-3.5 px-4 text-right">Rasio Denda</th>
+                      <th class="py-3.5 px-4 text-center">Status</th>
+                      <th class="py-3.5 px-4 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bbnkb-table-body" class="divide-y divide-[#EFEFF5] text-xs font-medium text-[#524E66] tabular-nums"></tbody>
+                  <tfoot id="bbnkb-table-foot" class="bg-[#E8F6FC]/60 font-bold text-xs text-[#1E1B2E] tabular-nums"></tfoot>
+                </table>
+              </div>
+            </div>
+          </main>
+
+          <!-- ==================== PAGE 5: PENGATURAN (ADMIN) ==================== -->
+          <main id="page-settings" class="page-section hidden p-4 sm:p-6 space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Konfigurasi Gemini Vision API -->
+              <div class="bg-white rounded-3xl p-6 shadow-soft">
+                <div class="flex items-center gap-2.5 mb-4">
+                  <div class="w-10 h-10 rounded-2xl bg-[#F4EEFE] text-[#8B46D9] flex items-center justify-center">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-[#1E1B2E]">Konfigurasi Gemini Vision API</h3>
+                    <p class="text-[11px] text-[#9A96AD]">Diperlukan untuk membaca foto kamera HP atau PDF hasil scan gambar.</p>
+                  </div>
+                </div>
+                <form id="settings-api-form" class="space-y-3.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-[#1E1B2E] mb-1.5">Gemini API Key</label>
+                    <input type="password" id="setting-gemini-key" placeholder="AIzaSy..."
+                      class="w-full px-4 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9]" />
+                    <p class="text-[11px] text-[#9A96AD] mt-1">PDF berbasis teks otomatis dibaca gratis & instan via PDF.js tanpa API Key.</p>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-[#1E1B2E] mb-1.5">Nama Instansi (Header Excel)</label>
+                    <input type="text" id="setting-instansi" value="Pemerintah Provinsi Gorontalo — Badan Pendapatan Daerah"
+                      class="w-full px-4 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9]" />
+                  </div>
+                  <button type="submit" class="px-5 py-2.5 rounded-full bg-[#8B46D9] hover:bg-[#7A38C7] text-white text-xs font-bold transition-all">
+                    Simpan Pengaturan
+                  </button>
+                </form>
+              </div>
+
+              <!-- Keamanan Akun & Manajemen Data -->
+              <div class="space-y-5">
+                <div class="bg-white rounded-3xl p-6 shadow-soft">
+                  <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-[#E8F8F2] text-[#22B07D] flex items-center justify-center">
+                      <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-bold text-[#1E1B2E]">Ganti Password Admin</h3>
+                      <p class="text-[11px] text-[#9A96AD]">Role tunggal: Administrator Bapenda</p>
+                    </div>
+                  </div>
+                  <form id="settings-pwd-form" class="space-y-3">
+                    <input type="password" id="pwd-old" required placeholder="Password lama"
+                      class="w-full px-4 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9]" />
+                    <input type="password" id="pwd-new" required minlength="6" placeholder="Password baru (min. 6 karakter)"
+                      class="w-full px-4 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs text-[#1E1B2E] focus:outline-none focus:border-[#8B46D9]" />
+                    <button type="submit" class="px-5 py-2.5 rounded-full bg-[#1E1B2E] hover:bg-[#322D4A] text-white text-xs font-bold transition-all">
+                      Perbarui Password
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Reset Sesi / Periode -->
+                <div class="bg-white rounded-3xl p-6 shadow-soft border border-[#F27A54]/20">
+                  <h3 class="text-sm font-bold text-[#1E1B2E]">Mulai Rekap Periode Baru</h3>
+                  <p class="text-xs text-[#9A96AD] mt-1">Hapus seluruh data PKB & BBNKB pada periode aktif untuk memulai pemindaian bulan baru.</p>
+                  <div class="mt-4 flex flex-wrap gap-2.5">
+                    <button onclick="confirmResetCategory('ALL')" class="px-4 py-2 rounded-full bg-[#F27A54]/10 text-[#F27A54] hover:bg-[#F27A54] hover:text-white text-xs font-bold transition-all">
+                      Reset Periode Aktif
+                    </button>
+                    <button onclick="loadDemoData()" class="px-4 py-2 rounded-full bg-[#F4EEFE] text-[#8B46D9] hover:bg-[#8B46D9] hover:text-white text-xs font-bold transition-all">
+                      Muat Ulang Data Sampel Mei 2026
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <!-- ===== MOBILE BOTTOM NAVIGATION BAR ===== -->
+        <nav class="md:hidden fixed bottom-3 left-3 right-3 z-40 bg-white/95 backdrop-blur-md rounded-2xl shadow-glow border border-[#EFEFF5] px-2 py-2 flex items-center justify-around">
+          <button onclick="switchPage('dashboard')" data-page="dashboard" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#9A96AD]">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Beranda</span>
+          </button>
+          <button onclick="switchPage('pkb')" data-page="pkb" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#9A96AD]">
+            <i data-lucide="car" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">PKB</span>
+          </button>
+          <button onclick="switchPage('scanner')" data-page="scanner" class="mob-nav-btn -mt-6 w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-[#8B46D9] to-[#DF82F6] text-white shadow-glow flex items-center justify-center">
+            <i data-lucide="scan-line" class="w-5 h-5"></i>
+          </button>
+          <button onclick="switchPage('bbnkb')" data-page="bbnkb" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#9A96AD]">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">BBNKB</span>
+          </button>
+          <button onclick="switchPage('settings')" data-page="settings" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#9A96AD]">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Setelan</span>
+          </button>
+        </nav>
+
+      </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT DATA STS ==================== -->
+    <div id="edit-modal" class="hidden fixed inset-0 z-[100010] bg-[#1E1B2E]/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-glow">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#1E1B2E]">Edit Data STS</h3>
+          <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-[#F8F8FC] flex items-center justify-center text-[#9A96AD] hover:text-[#1E1B2E]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <form id="edit-sts-form" class="space-y-3.5">
+          <input type="hidden" id="edit-id" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Jenis STS</label>
+              <select id="edit-jenis" class="w-full px-3 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold">
+                <option value="PKB">PKB</option>
+                <option value="BBNKB">BBNKB</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Tanggal Pembayaran</label>
+              <input type="date" id="edit-tanggal" required class="w-full px-3 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Pendapatan Pokok (Rp)</label>
+            <input type="number" id="edit-pokok" required min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Pendapatan Denda (Rp)</label>
+            <input type="number" id="edit-denda" required min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#1E1B2E] mb-1">Jumlah Total (Rp)</label>
+            <input type="number" id="edit-total" required min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F8FC] border border-[#EFEFF5] text-xs font-semibold tabular-nums" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-full bg-[#F8F8FC] text-[#524E66] text-xs font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-[#8B46D9] text-white text-xs font-bold">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI CUSTOM (NO alert/confirm) ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[100015] bg-[#1E1B2E]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-glow">
+        <div class="w-11 h-11 rounded-2xl bg-[#F4EEFE] text-[#8B46D9] flex items-center justify-center mb-3" id="confirm-icon-wrap">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-base font-bold text-[#1E1B2E]">Konfirmasi</h3>
+        <p id="confirm-desc" class="text-xs text-[#524E66] mt-1.5 leading-relaxed"></p>
+        <div class="flex justify-end gap-2 mt-5">
+          <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-full bg-[#F8F8FC] text-[#524E66] text-xs font-bold hover:bg-[#EFEFF5]">Batal</button>
+          <button type="button" id="confirm-ok-btn" class="px-5 py-2 rounded-full bg-[#8B46D9] text-white text-xs font-bold hover:opacity-95">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- END #sts-blogger-root -->
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI APLIKASI
+    // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE BLOGGER
+    // =========================================================================
+    const IS_PREVIEW = false; // Set default true untuk Canvas
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzqlBRxh9gYIdui6CzDb1eLI2wMB2S9HXDabBpZj4ZTDvR8AwVcVpS1pwri5y7Cf1ac/exec";
+    const MAX_FILES_PER_PERIOD = 31;
+
+    // Konfigurasi Worker PDF.js
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Nama Bulan Bahasa Indonesia
+    const BULAN_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    // State Global Aplikasi
+    let state = {
+      user: null,
+      records: [],
+      activePeriod: '2026-05',
+      dashFilter: 'ALL',
+      settings: {
+        geminiApiKey: '',
+        instansi: 'Pemerintah Provinsi Gorontalo — Badan Pendapatan Daerah'
+      },
+      sessionLogs: [],
+      cameraStream: null,
+      flashOn: false,
+      charts: { line: null, bar: null }
+    };
+
+    // Data Dummy Realistis (Dari dokumen STS Mei 2026) untuk Mode Preview
+    const DUMMY_RECORDS = [
+      { id: 'PKB-2026-05-01', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-01', pokok: 42336991, denda: 3129960, total: 45466951, status: 'Valid', file: 'sts-pkb-20260501.pdf' },
+      { id: 'PKB-2026-05-02', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-02', pokok: 123666658, denda: 4130220, total: 127796878, status: 'Valid', file: 'sts-pkb-20260502.pdf' },
+      { id: 'PKB-2026-05-04', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-04', pokok: 513036623, denda: 9391800, total: 522428423, status: 'Valid', file: 'sts-pkb-20260504.pdf' },
+      { id: 'PKB-2026-05-05', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-05', pokok: 512093214, denda: 9283535, total: 521376749, status: 'Valid', file: 'sts-pkb-20260505.pdf' },
+      { id: 'PKB-2026-05-06', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-06', pokok: 420077446, denda: 11142660, total: 431220106, status: 'Valid', file: 'sts-pkb-20260506.pdf' },
+      { id: 'PKB-2026-05-07', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-07', pokok: 339799816, denda: 7874010, total: 347673826, status: 'Valid', file: 'sts-pkb-20260507.pdf' },
+      { id: 'PKB-2026-05-08', periode: '2026-05', jenis: 'PKB', tanggal: '2026-05-08', pokok: 304781958, denda: 6994800, total: 311776758, status: 'Valid', file: 'sts-pkb-20260508.pdf' },
+      { id: 'BBNKB-2026-05-04', periode: '2026-05', jenis: 'BBNKB', tanggal: '2026-05-04', pokok: 470030000, denda: 271400, total: 470301400, status: 'Valid', file: 'sts-bbn-20260504.pdf' },
+      { id: 'BBNKB-2026-05-05', periode: '2026-05', jenis: 'BBNKB', tanggal: '2026-05-05', pokok: 1449020000, denda: 927800, total: 1449947800, status: 'Valid', file: 'sts-bbn-20260505.pdf' },
+      { id: 'BBNKB-2026-05-06', periode: '2026-05', jenis: 'BBNKB', tanggal: '2026-05-06', pokok: 569830000, denda: 15300, total: 569845300, status: 'Valid', file: 'sts-bbn-20260506.pdf' },
+      { id: 'BBNKB-2026-05-07', periode: '2026-05', jenis: 'BBNKB', tanggal: '2026-05-07', pokok: 301800000, denda: 1687800, total: 303487800, status: 'Valid', file: 'sts-bbn-20260507.pdf' },
+      { id: 'BBNKB-2026-05-08', periode: '2026-05', jenis: 'BBNKB', tanggal: '2026-05-08', pokok: 372210000, denda: 315900, total: 372525900, status: 'Valid', file: 'sts-bbn-20260508.pdf' }
+    ];
+
+    // =========================================================================
+    // INISIALISASI APLIKASI
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initLoginUI();
+      loadLocalState();
+      bindEvents();
+
+      if (state.user) {
+        showAppShell();
+      }
+    });
+
+    function initLoginUI() {
+      const modeText = document.getElementById('login-mode-text');
+      if (IS_PREVIEW) {
+        modeText.innerHTML = 'Mode Preview Aktif — Login Admin: <b>admin</b> / <b>edudigital</b>';
+      } else {
+        modeText.innerHTML = 'Terhubung ke Database Google Sheets Bapenda Gorontalo';
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const savedUser = localStorage.getItem('sts_user_session');
+        if (savedUser) state.user = JSON.parse(savedUser);
+
+        const savedSettings = localStorage.getItem('sts_settings');
+        if (savedSettings) state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+
+        const savedRecords = localStorage.getItem('sts_records');
+        if (savedRecords) {
+          state.records = JSON.parse(savedRecords);
+        } else if (IS_PREVIEW) {
+          state.records = [...DUMMY_RECORDS];
+          saveLocalRecords();
+        }
+      } catch (e) {
+        console.error('Gagal memuat LocalStorage:', e);
+      }
+    }
+
+    function saveLocalRecords() {
+      try {
+        localStorage.setItem('sts_records', JSON.stringify(state.records));
+      } catch (e) {
+        console.error('Gagal menyimpan LocalStorage:', e);
+      }
+    }
+
+    function saveLocalSettings() {
+      try {
+        localStorage.setItem('sts_settings', JSON.stringify(state.settings));
+      } catch (e) {
+        console.error('Gagal menyimpan pengaturan:', e);
+      }
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      // Toggle Password Login
+      document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
+        const inp = document.getElementById('login-password');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      // Submit Login
+      document.getElementById('login-form').addEventListener('submit', handleLogin);
+
+      // Drag & Drop Batch PDF
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('batch-file-input');
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-[#8B46D9]', 'bg-[#F4EEFE]/60');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('border-[#8B46D9]', 'bg-[#F4EEFE]/60');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-[#8B46D9]', 'bg-[#F4EEFE]/60');
+        if (e.dataTransfer.files.length) handleBatchFiles(e.dataTransfer.files);
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleBatchFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      // Manual Form Submit
+      document.getElementById('manual-sts-form').addEventListener('submit', handleManualSubmit);
+
+      // Edit Modal Submit
+      document.getElementById('edit-sts-form').addEventListener('submit', handleEditSubmit);
+
+      // Settings Forms
+      document.getElementById('settings-api-form').addEventListener('submit', handleSaveApiSettings);
+      document.getElementById('settings-pwd-form').addEventListener('submit', handleChangePassword);
+    }
+
+    // =========================================================================
+    // AUTENTIKASI (ADMIN TUNGGAL)
+    // =========================================================================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-submit-btn');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memverifikasi...</span>';
+      lucide.createIcons();
+
+      try {
+        if (IS_PREVIEW) {
+          await new Promise(r => setTimeout(r, 350));
+          if (username === 'admin' && password === 'edudigital') {
+            state.user = { username: 'admin', nama: 'Admin Bapenda', role: 'Admin' };
+            localStorage.setItem('sts_user_session', JSON.stringify(state.user));
+            showToast('Login berhasil! Selamat datang, Admin.', 'success');
+            showAppShell();
+          } else {
+            showToast('Username atau password salah! (Preview: admin / edudigital)', 'error');
+          }
+        } else {
+          const res = await callGAS('login', { username, password });
+          if (res.success) {
+            state.user = res.user;
+            localStorage.setItem('sts_user_session', JSON.stringify(state.user));
+            showToast('Login berhasil! Menyinkronkan database...', 'success');
+            showAppShell();
+            await syncFromServer();
+          } else {
+            showToast(res.message || 'Username atau password salah.', 'error');
+          }
+        }
+      } catch (err) {
+        showToast('Gagal terhubung ke server: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Masuk ke Dashboard</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        lucide.createIcons();
+      }
+    }
+
+    function showAppShell() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('setting-gemini-key').value = state.settings.geminiApiKey || '';
+      document.getElementById('setting-instansi').value = state.settings.instansi || '';
+      populatePeriodDropdown();
+      switchPage('dashboard');
+      renderAllViews();
+    }
+
+    function confirmLogout() {
+      showConfirmModal(
+        'Keluar dari Aplikasi?',
+        'Sesi Admin akan diakhiri. Data yang tersimpan tetap aman.',
+        () => {
+          stopCamera();
+          state.user = null;
+          localStorage.removeItem('sts_user_session');
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('login-view').classList.remove('hidden');
+          document.getElementById('login-password').value = '';
+          showToast('Anda telah keluar.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // KOMUNIKASI BACKEND GOOGLE APPS SCRIPT (GAS)
+    // =========================================================================
+    async function callGAS(action, payload = {}) {
+      if (IS_PREVIEW) return { success: true, preview: true };
+      const response = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    }
+
+    async function syncFromServer() {
+      const icon = document.getElementById('sync-icon');
+      icon.classList.add('animate-spin');
+      try {
+        if (IS_PREVIEW) {
+          await new Promise(r => setTimeout(r, 400));
+          renderAllViews();
+          showToast('Data Mode Preview tersinkronisasi.', 'success');
+        } else {
+          const res = await callGAS('getAllData');
+          if (res.success) {
+            state.records = res.records || [];
+            if (res.settings) {
+              state.settings.geminiApiKey = res.settings.GEMINI_API_KEY || state.settings.geminiApiKey;
+              state.settings.instansi = res.settings.NAMA_INSTANSI || state.settings.instansi;
+              document.getElementById('setting-gemini-key').value = state.settings.geminiApiKey;
+              document.getElementById('setting-instansi').value = state.settings.instansi;
+              saveLocalSettings();
+            }
+            saveLocalRecords();
+            populatePeriodDropdown();
+            renderAllViews();
+            showToast('Sinkronisasi Google Sheets berhasil!', 'success');
+          } else {
+            showToast(res.message || 'Gagal sinkronisasi.', 'error');
+          }
+        }
+      } catch (err) {
+        showToast('Error sinkronisasi: ' + err.message, 'error');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI HALAMAN & PERIODE
+    // =========================================================================
+    function switchPage(pageId) {
+      if (pageId !== 'scanner') stopCamera();
+
+      document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.remove('hidden');
+
+      // Update Desktop Sidebar Active
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('nav-item-active', btn.dataset.page === pageId);
+      });
+
+      // Update Mobile Bottom Nav Active
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        if (btn.dataset.page !== 'scanner') {
+          btn.classList.toggle('text-[#8B46D9]', btn.dataset.page === pageId);
+          btn.classList.toggle('text-[#9A96AD]', btn.dataset.page !== pageId);
+        }
+      });
+
+      const titles = {
+        dashboard: 'Dashboard Rekapan',
+        scanner: 'Scanner Dokumen STS',
+        pkb: 'Rekapitulasi PKB',
+        bbnkb: 'Rekapitulasi BBNKB',
+        settings: 'Pengaturan Sistem'
+      };
+      document.getElementById('page-title').textContent = titles[pageId] || 'Dashboard';
+
+      if (pageId === 'scanner') updateCameraApiStatus();
+      renderAllViews();
+      lucide.createIcons();
+    }
+
+    function populatePeriodDropdown() {
+      const select = document.getElementById('global-period-select');
+      const periodsSet = new Set(state.records.map(r => r.periode).filter(Boolean));
+      if (!periodsSet.size) periodsSet.add(state.activePeriod || '2026-05');
+      if (state.activePeriod) periodsSet.add(state.activePeriod);
+
+      const sorted = Array.from(periodsSet).sort().reverse();
+      select.innerHTML = sorted.map(p => `<option value="${p}">${formatPeriodLabel(p)}</option>`).join('');
+      select.value = state.activePeriod;
+    }
+
+    function onPeriodChange(val) {
+      state.activePeriod = val;
+      renderAllViews();
+    }
+
+    function setDashFilter(filter) {
+      state.dashFilter = filter;
+      document.querySelectorAll('.dash-filter-btn').forEach(btn => {
+        const active = btn.dataset.dashFilter === filter;
+        btn.className = active
+          ? 'dash-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-[#8B46D9] text-white transition-all'
+          : 'dash-filter-btn px-3 py-1 rounded-full text-[11px] font-semibold text-[#9A96AD] hover:text-[#1E1B2E] transition-all';
+      });
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // SCANNER MODE & KAMERA HP REAL-TIME
+    // =========================================================================
+    function setScannerMode(mode) {
+      const batchEl = document.getElementById('scanner-mode-batch');
+      const camEl = document.getElementById('scanner-mode-camera');
+      const btnBatch = document.getElementById('btn-mode-batch');
+      const btnCam = document.getElementById('btn-mode-camera');
+
+      if (mode === 'camera') {
+        batchEl.classList.add('hidden');
+        camEl.classList.remove('hidden');
+        btnCam.className = 'px-4 py-2 rounded-full text-xs font-bold bg-[#8B46D9] text-white transition-all flex items-center gap-1.5';
+        btnBatch.className = 'px-4 py-2 rounded-full text-xs font-bold text-[#524E66] hover:text-[#1E1B2E] transition-all flex items-center gap-1.5';
+        startCamera();
+      } else {
+        stopCamera();
+        camEl.classList.add('hidden');
+        batchEl.classList.remove('hidden');
+        btnBatch.className = 'px-4 py-2 rounded-full text-xs font-bold bg-[#8B46D9] text-white transition-all flex items-center gap-1.5';
+        btnCam.className = 'px-4 py-2 rounded-full text-xs font-bold text-[#524E66] hover:text-[#1E1B2E] transition-all flex items-center gap-1.5';
+      }
+      lucide.createIcons();
+    }
+
+    async function startCamera() {
+      const video = document.getElementById('camera-video');
+      try {
+        state.cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        video.srcObject = state.cameraStream;
+      } catch (err) {
+        showToast('Kamera tidak tersedia / izin ditolak. Gunakan mode Upload PDF/Foto.', 'warning');
+      }
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+        state.flashOn = false;
+      }
+    }
+
+    async function toggleCameraFlash() {
+      if (!state.cameraStream) return;
+      const track = state.cameraStream.getVideoTracks()[0];
+      const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+      if (!capabilities.torch) {
+        showToast('Perangkat ini tidak mendukung kontrol Flash dari browser.', 'info');
+        return;
+      }
+      try {
+        state.flashOn = !state.flashOn;
+        await track.applyConstraints({ advanced: [{ torch: state.flashOn }] });
+        document.getElementById('btn-flash').classList.toggle('bg-[#DF82F6]', state.flashOn);
+      } catch (e) {
+        showToast('Gagal mengubah status flash.', 'warning');
+      }
+    }
+
+    function updateCameraApiStatus() {
+      const el = document.getElementById('camera-api-status');
+      if (state.settings.geminiApiKey) {
+        el.innerHTML = '<span class="text-[#22B07D] font-semibold">● Gemini Vision API Aktif</span>';
+      } else {
+        el.innerHTML = '<span class="text-[#F27A54] font-semibold">● API Key Belum Diatur (Mode Demo)</span>';
+      }
+    }
+
+    async function captureFromCamera() {
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('camera-canvas');
+      const resultBox = document.getElementById('camera-result-box');
+
+      if (!state.cameraStream || !video.videoWidth) {
+        showToast('Kamera belum aktif.', 'warning');
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const base64DataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+      resultBox.innerHTML = `
+        <div class="py-6 flex flex-col items-center gap-2 text-[#8B46D9]">
+          <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+          <span class="font-semibold">Mengekstrak 4 data utama STS...</span>
+        </div>`;
+      lucide.createIcons();
+
+      try {
+        let extracted;
+        if (state.settings.geminiApiKey) {
+          extracted = await extractWithGeminiVision(base64DataUrl, 'image/jpeg');
+        } else {
+          // Simulasi bacaan di Mode Demo jika belum ada API Key
+          await new Promise(r => setTimeout(r, 900));
+          extracted = {
+            jenis_dokumen: 'PKB',
+            tanggal_pembayaran: '2026-05-01',
+            jumlah_pendapatan: 42336991,
+            jumlah_denda: 3129960,
+            jumlah_total: 45466951
+          };
+          showToast('API Key kosong — menampilkan hasil simulasi STS PKB.', 'info');
+        }
+
+        const isValid = (extracted.jumlah_pendapatan + extracted.jumlah_denda) === extracted.jumlah_total;
+        resultBox.innerHTML = `
+          <div class="text-left space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-[11px] font-bold">STS ${extracted.jenis_dokumen}</span>
+              <span class="px-2.5 py-1 rounded-full ${isValid ? 'bg-[#E8F8F2] text-[#22B07D]' : 'bg-[#FFF3EE] text-[#F27A54]'} text-[11px] font-bold">
+                ${isValid ? '✓ Valid' : '⚠ Perlu Cek'}
+              </span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-[#EFEFF5] space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-[#9A96AD]">Tanggal Pembayaran</span><b class="text-[#1E1B2E]">${extracted.tanggal_pembayaran}</b></div>
+              <div class="flex justify-between"><span class="text-[#9A96AD]">Pendapatan Pokok</span><b class="text-[#1E1B2E] tabular-nums">Rp ${formatNum(extracted.jumlah_pendapatan)}</b></div>
+              <div class="flex justify-between"><span class="text-[#9A96AD]">Pendapatan Denda</span><b class="text-[#1E1B2E] tabular-nums">Rp ${formatNum(extracted.jumlah_denda)}</b></div>
+              <div class="flex justify-between pt-1.5 border-t border-[#EFEFF5]"><span class="font-bold text-[#1E1B2E]">Jumlah Total</span><b class="text-[#8B46D9] tabular-nums">Rp ${formatNum(extracted.jumlah_total)}</b></div>
+            </div>
+            <button onclick='saveExtractedRecord(${JSON.stringify(extracted)}, "camera-scan.jpg")'
+              class="w-full py-2.5 rounded-full bg-[#8B46D9] text-white text-xs font-bold hover:opacity-95 transition-all">
+              Simpan ke Dashboard Rekap
+            </button>
+          </div>`;
+      } catch (err) {
+        resultBox.innerHTML = `<div class="text-[#F27A54] py-4 font-semibold">Gagal membaca gambar: ${err.message}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // PEMROSESAN BATCH FILE PDF / GAMBAR (MAKSIMAL 31 FILE)
+    // =========================================================================
+    async function handleBatchFiles(fileList) {
+      const files = Array.from(fileList);
+
+      // ATURAN KETAT: Maksimal 31 file per unggahan batch
+      if (files.length > MAX_FILES_PER_PERIOD) {
+        showToast('Maksimal hanya 31 file PDF per periode rekap.', 'error');
+        return;
+      }
+
+      const progressWrap = document.getElementById('batch-progress-wrap');
+      const progressBar = document.getElementById('batch-progress-bar');
+      const progressLabel = document.getElementById('batch-progress-label');
+      const progressPct = document.getElementById('batch-progress-pct');
+      const progressDetail = document.getElementById('batch-progress-detail');
+
+      progressWrap.classList.remove('hidden');
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const pct = Math.round(((i) / files.length) * 100);
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '%';
+        progressLabel.textContent = `Memproses ${i + 1} dari ${files.length} file...`;
+        progressDetail.textContent = file.name;
+
+        try {
+          let extracted = null;
+          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            const pdfText = await extractTextFromPDF(file);
+            extracted = parseSTSTextStrict(pdfText);
+
+            // Jika PDF berupa scan gambar (teks tidak terbaca) & Gemini API Key tersedia
+            if (!extracted && state.settings.geminiApiKey) {
+              const imgDataUrl = await renderPdfLastPageToImage(file);
+              extracted = await extractWithGeminiVision(imgDataUrl, 'image/jpeg');
+            }
+          } else if (file.type.startsWith('image/')) {
+            if (!state.settings.geminiApiKey) {
+              throw new Error('Atur Gemini API Key di Pengaturan untuk membaca file gambar.');
+            }
+            const dataUrl = await fileToDataURL(file);
+            extracted = await extractWithGeminiVision(dataUrl, file.type);
+          }
+
+          if (!extracted) {
+            addSessionLog({ file: file.name, status: 'error', message: 'Format STS PKB/BBNKB tidak dikenali.' });
+            continue;
+          }
+
+          // Cek batasan kuota 31 file untuk periode & jenis dokumen tsb
+          const periode = extracted.tanggal_pembayaran.slice(0, 7);
+          const existingSameCat = state.records.filter(r => r.periode === periode && r.jenis === extracted.jenis_dokumen);
+          const existingDuplicate = existingSameCat.find(r => r.tanggal === extracted.tanggal_pembayaran);
+
+          if (!existingDuplicate && existingSameCat.length >= MAX_FILES_PER_PERIOD) {
+            showToast('Maksimal hanya 31 file PDF per periode rekap.', 'error');
+            addSessionLog({ file: file.name, status: 'error', message: 'Kuota 31 file untuk periode ini penuh.' });
+            continue;
+          }
+
+          if (existingDuplicate) {
+            const overwrite = await askDuplicateResolution(extracted, file.name);
+            if (!overwrite) {
+              addSessionLog({ file: file.name, status: 'skipped', message: `Dilewati (duplikat ${extracted.tanggal_pembayaran})` });
+              continue;
+            }
+          }
+
+          await upsertRecord(extracted, file.name);
+          addSessionLog({ file: file.name, status: 'success', data: extracted });
+        } catch (err) {
+          addSessionLog({ file: file.name, status: 'error', message: err.message });
+        }
+      }
+
+      progressBar.style.width = '100%';
+      progressPct.textContent = '100%';
+      progressLabel.textContent = `Selesai memproses ${files.length} file!`;
+      progressDetail.textContent = 'Semua hasil telah direkap di Dashboard.';
+      setTimeout(() => progressWrap.classList.add('hidden'), 2500);
+      renderAllViews();
+    }
+
+    // =========================================================================
+    // PARSER KETAT PDF.JS (HANYA BACA 4 DATA UTAMA STS PKB & BBNKB)
+    // =========================================================================
+    async function extractTextFromPDF(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join('\n');
+        fullText += '\n' + pageText;
+      }
+      return fullText;
+    }
+
+    function parseSTSTextStrict(rawText) {
+      if (!rawText || rawText.trim().length < 20) return null;
+
+      // Normalisasi spasi
+      const text = rawText.replace(/\r/g, '\n');
+
+      // 1. Deteksi Jenis Dokumen (PKB vs BBNKB)
+      const isPKB = /PENDAPATAN\s+PAJAK\s+KENDARAAN\s+BERMOTOR|Untuk\s+Pembayaran\s+PKB/i.test(text);
+      const isBBNKB = /PENDAPATAN\s+BBNKB|BEA\s+BALIK\s+NAMA/i.test(text);
+      const jenis = isBBNKB && !isPKB ? 'BBNKB' : (isPKB ? 'PKB' : null);
+      if (!jenis) return null;
+
+      // 2. Ekstrak Tanggal Pembayaran dari baris "Untuk Pembayaran"
+      let tanggal = '';
+      const dateMatch = text.match(/Untuk\s+Pembayaran(?:\s+PKB|\s+BBNKB)?[\s\S]{0,60}?(\d{4}-\d{2}-\d{2})/i);
+      if (dateMatch) {
+        tanggal = dateMatch[1];
+      } else {
+        const fallbackDate = text.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+        if (fallbackDate) tanggal = fallbackDate[1];
+      }
+      if (!tanggal) return null;
+
+      // 3. Ekstrak HANYA 3 Nominal Ringkasan Akhir (Abaikan seluruh rincian kode rekening)
+      // Fokus pada potongan teks mulai dari "JUMLAH PENDAPATAN" terakhir
+      const anchorRegex = jenis === 'PKB'
+        ? /JUMLAH\s+PENDAPATAN\s+PAJAK\s+KENDARAAN\s+BERMOTOR/i
+        : /JUMLAH\s+PENDAPATAN\s+BBNKB/i;
+
+      const anchorIdx = text.search(anchorRegex);
+      if (anchorIdx === -1) return null;
+
+      const summaryTail = text.slice(anchorIdx);
+
+      // Coba pola sebaris terlebih dahulu
+      let pokok = 0, denda = 0, total = 0;
+
+      const rePokok = jenis === 'PKB'
+        ? /JUMLAH\s+PENDAPATAN\s+PAJAK\s+KENDARAAN\s+BERMOTOR\s*[:\s]+([\d\.]+)/i
+        : /JUMLAH\s+PENDAPATAN\s+BBNKB\s*[:\s]+([\d\.]+)/i;
+
+      const reDenda = jenis === 'PKB'
+        ? /JUMLAH\s+PENDAPATAN\s+DENDA\s+PAJAK\s+KENDARAAN\s+BERMOTOR\s*[:\s]+([\d\.]+)/i
+        : /JUMLAH\s+PENDAPATAN\s+DENDA\s+BBNKB\s*[:\s]+([\d\.]+)/i;
+
+      const reTotal = /JUMLAH\s+TOTAL\s*[:\s]+([\d\.]+)/i;
+
+      const mPokok = summaryTail.match(rePokok);
+      const mDenda = summaryTail.match(reDenda);
+      const mTotal = summaryTail.match(reTotal);
+
+      if (mPokok && mDenda && mTotal) {
+        pokok = cleanNumber(mPokok[1]);
+        denda = cleanNumber(mDenda[1]);
+        total = cleanNumber(mTotal[1]);
+      } else {
+        // Pola terpisah baris (seperti hasil ekspor PDF tabel STS Gorontalo)
+        // Ambil seluruh angka nominal di bagian ringkasan akhir
+        const nums = (summaryTail.match(/\b\d{1,3}(?:\.\d{3})+\b|\b0\b/g) || [])
+          .map(cleanNumber);
+
+        if (nums.length >= 3) {
+          // Cari 3 angka yang memenuhi pokok + denda === total
+          let found = false;
+          for (let i = 0; i <= nums.length - 3; i++) {
+            if (nums[i] + nums[i + 1] === nums[i + 2]) {
+              pokok = nums[i];
+              denda = nums[i + 1];
+              total = nums[i + 2];
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            pokok = nums[0];
+            denda = nums[1];
+            total = nums[nums.length - 1];
+          }
+        } else {
+          return null;
+        }
+      }
+
+      return {
+        jenis_dokumen: jenis,
+        tanggal_pembayaran: tanggal,
+        jumlah_pendapatan: pokok,
+        jumlah_denda: denda,
+        jumlah_total: total
+      };
+    }
+
+    async function renderPdfLastPageToImage(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const page = await pdf.getPage(pdf.numPages);
+      const viewport = page.getViewport({ scale: 1.8 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    // =========================================================================
+    // EKSTRAKSI GEMINI VISION API (JSON OUTPUT MURNI)
+    // =========================================================================
+    async function extractWithGeminiVision(dataUrl, mimeType = 'image/jpeg') {
+      const apiKey = state.settings.geminiApiKey;
+      if (!apiKey) throw new Error('Gemini API Key belum dikonfigurasi.');
+
+      const base64Data = dataUrl.split(',')[1];
+      const promptText = `Ekstrak HANYA informasi berikut dari gambar dokumen Surat Tanda Setoran (STS) ini dan abaikan seluruh tabel rincian kode rekening, jenis kendaraan, rincian per Samsat, dan teks lainnya. Kembalikan HANYA dalam format JSON murni tanpa markdown:
+{
+  "jenis_dokumen": "PKB atau BBNKB",
+  "tanggal_pembayaran": "YYYY-MM-DD",
+  "jumlah_pendapatan": 0,
+  "jumlah_denda": 0,
+  "jumlah_total": 0
+}
+Pastikan nilai nominal berupa angka murni tanpa titik pemisah ribuan.`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: promptText },
+              { inline_data: { mime_type: mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) throw new Error('Gemini API Error (' + res.status + ')');
+      const json = await res.json();
+      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+      return {
+        jenis_dokumen: (parsed.jenis_dokumen || 'PKB').toUpperCase().includes('BBN') ? 'BBNKB' : 'PKB',
+        tanggal_pembayaran: parsed.tanggal_pembayaran,
+        jumlah_pendapatan: Number(parsed.jumlah_pendapatan) || 0,
+        jumlah_denda: Number(parsed.jumlah_denda) || 0,
+        jumlah_total: Number(parsed.jumlah_total) || 0
+      };
+    }
+
+    // =========================================================================
+    // CRUD & PENYIMPANAN DATA STS
+    // =========================================================================
+    async function saveExtractedRecord(extracted, fileName) {
+      const periode = extracted.tanggal_pembayaran.slice(0, 7);
+      const existingSameCat = state.records.filter(r => r.periode === periode && r.jenis === extracted.jenis_dokumen);
+      const existingDup = existingSameCat.find(r => r.tanggal === extracted.tanggal_pembayaran);
+
+      if (!existingDup && existingSameCat.length >= MAX_FILES_PER_PERIOD) {
+        showToast('Maksimal hanya 31 file PDF per periode rekap.', 'error');
+        return;
+      }
+
+      if (existingDup) {
+        const ok = await askDuplicateResolution(extracted, fileName);
+        if (!ok) return;
+      }
+
+      await upsertRecord(extracted, fileName);
+      renderAllViews();
+      showToast(`STS ${extracted.jenis_dokumen} (${extracted.tanggal_pembayaran}) disimpan!`, 'success');
+    }
+
+    async function upsertRecord(extracted, fileName = 'manual') {
+      const periode = extracted.tanggal_pembayaran.slice(0, 7);
+      const id = `${extracted.jenis_dokumen}-${extracted.tanggal_pembayaran}`;
+      const isValid = (Number(extracted.jumlah_pendapatan) + Number(extracted.jumlah_denda)) === Number(extracted.jumlah_total);
+
+      const record = {
+        id,
+        periode,
+        jenis: extracted.jenis_dokumen,
+        tanggal: extracted.tanggal_pembayaran,
+        pokok: Number(extracted.jumlah_pendapatan) || 0,
+        denda: Number(extracted.jumlah_denda) || 0,
+        total: Number(extracted.jumlah_total) || 0,
+        status: isValid ? 'Valid' : 'Perlu Cek',
+        file: fileName
+      };
+
+      const idx = state.records.findIndex(r => r.id === id);
+      if (idx >= 0) state.records[idx] = record;
+      else state.records.push(record);
+
+      state.activePeriod = periode;
+      saveLocalRecords();
+      populatePeriodDropdown();
+
+      if (!IS_PREVIEW) {
+        try {
+          await callGAS('saveRecord', { record });
+        } catch (e) {
+          showToast('Tersimpan lokal, gagal sinkron ke Sheets: ' + e.message, 'warning');
+        }
+      }
+    }
+
+    function updateManualValidation() {
+      const pokok = Number(document.getElementById('man-pokok').value) || 0;
+      const denda = Number(document.getElementById('man-denda').value) || 0;
+      const total = Number(document.getElementById('man-total').value) || 0;
+      const badge = document.getElementById('man-valid-badge');
+
+      if (!pokok && !denda && !total) {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8F8FC] text-[#9A96AD]';
+        badge.textContent = 'Menunggu angka';
+      } else if (pokok + denda === total) {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F8F2] text-[#22B07D]';
+        badge.textContent = '✓ Valid';
+      } else {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF3EE] text-[#F27A54]';
+        badge.textContent = `⚠ Selisih ${formatNum(Math.abs((pokok + denda) - total))}`;
+      }
+    }
+
+    async function handleManualSubmit(e) {
+      e.preventDefault();
+      const extracted = {
+        jenis_dokumen: document.getElementById('man-jenis').value,
+        tanggal_pembayaran: document.getElementById('man-tanggal').value,
+        jumlah_pendapatan: Number(document.getElementById('man-pokok').value) || 0,
+        jumlah_denda: Number(document.getElementById('man-denda').value) || 0,
+        jumlah_total: Number(document.getElementById('man-total').value) || 0
+      };
+      await saveExtractedRecord(extracted, 'input-manual');
+      e.target.reset();
+      updateManualValidation();
+    }
+
+    function openEditModal(id) {
+      const r = state.records.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById('edit-id').value = r.id;
+      document.getElementById('edit-jenis').value = r.jenis;
+      document.getElementById('edit-tanggal').value = r.tanggal;
+      document.getElementById('edit-pokok').value = r.pokok;
+      document.getElementById('edit-denda').value = r.denda;
+      document.getElementById('edit-total').value = r.total;
+      document.getElementById('edit-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    async function handleEditSubmit(e) {
+      e.preventDefault();
+      const oldId = document.getElementById('edit-id').value;
+      const jenis = document.getElementById('edit-jenis').value;
+      const tanggal = document.getElementById('edit-tanggal').value;
+      const pokok = Number(document.getElementById('edit-pokok').value) || 0;
+      const denda = Number(document.getElementById('edit-denda').value) || 0;
+      const total = Number(document.getElementById('edit-total').value) || 0;
+
+      // Jika ID berubah karena jenis/tanggal diubah, hapus ID lama
+      const newId = `${jenis}-${tanggal}`;
+      if (oldId !== newId) {
+        state.records = state.records.filter(r => r.id !== oldId);
+        if (!IS_PREVIEW) await callGAS('deleteRecord', { id: oldId });
+      }
+
+      await upsertRecord({
+        jenis_dokumen: jenis,
+        tanggal_pembayaran: tanggal,
+        jumlah_pendapatan: pokok,
+        jumlah_denda: denda,
+        jumlah_total: total
+      }, 'edited-manual');
+
+      closeEditModal();
+      renderAllViews();
+      showToast('Data STS berhasil diperbarui.', 'success');
+    }
+
+    function confirmDeleteRecord(id) {
+      const r = state.records.find(item => item.id === id);
+      if (!r) return;
+      showConfirmModal(
+        'Hapus Data STS?',
+        `Hapus data STS ${r.jenis} tanggal ${r.tanggal} (Total Rp ${formatNum(r.total)})?`,
+        async () => {
+          state.records = state.records.filter(item => item.id !== id);
+          saveLocalRecords();
+          if (!IS_PREVIEW) await callGAS('deleteRecord', { id });
+          renderAllViews();
+          showToast('Data berhasil dihapus.', 'info');
+        }
+      );
+    }
+
+    function confirmResetCategory(category) {
+      const label = category === 'ALL' ? 'seluruh PKB & BBNKB' : `seluruh data ${category}`;
+      showConfirmModal(
+        'Reset Data Periode?',
+        `Anda akan menghapus ${label} pada periode ${formatPeriodLabel(state.activePeriod)}. Lanjutkan?`,
+        async () => {
+          if (category === 'ALL') {
+            state.records = state.records.filter(r => r.periode !== state.activePeriod);
+          } else {
+            state.records = state.records.filter(r => !(r.periode === state.activePeriod && r.jenis === category));
+          }
+          saveLocalRecords();
+          if (!IS_PREVIEW) await callGAS('resetPeriod', { periode: state.activePeriod, jenis: category });
+          renderAllViews();
+          showToast('Data periode berhasil direset.', 'success');
+        }
+      );
+    }
+
+    function loadDemoData() {
+      state.records = [...DUMMY_RECORDS];
+      state.activePeriod = '2026-05';
+      saveLocalRecords();
+      populatePeriodDropdown();
+      renderAllViews();
+      showToast('Data sampel Mei 2026 berhasil dimuat ulang.', 'success');
+    }
+
+    // =========================================================================
+    // PENGATURAN (API KEY & PASSWORD)
+    // =========================================================================
+    async function handleSaveApiSettings(e) {
+      e.preventDefault();
+      state.settings.geminiApiKey = document.getElementById('setting-gemini-key').value.trim();
+      state.settings.instansi = document.getElementById('setting-instansi').value.trim() || 'Pemerintah Provinsi Gorontalo — Badan Pendapatan Daerah';
+      saveLocalSettings();
+
+      if (!IS_PREVIEW) {
+        try {
+          await callGAS('saveSettings', {
+            GEMINI_API_KEY: state.settings.geminiApiKey,
+            NAMA_INSTANSI: state.settings.instansi
+          });
+        } catch (err) {
+          showToast('Gagal simpan ke Google Sheets: ' + err.message, 'warning');
+          return;
+        }
+      }
+      showToast('Pengaturan berhasil disimpan!', 'success');
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const oldPassword = document.getElementById('pwd-old').value;
+      const newPassword = document.getElementById('pwd-new').value;
+
+      if (IS_PREVIEW) {
+        showToast('Ganti password hanya berlaku saat terhubung ke Google Apps Script.', 'info');
+        e.target.reset();
+        return;
+      }
+
+      try {
+        const res = await callGAS('changePassword', { username: state.user.username, oldPassword, newPassword });
+        if (res.success) {
+          showToast('Password Admin berhasil diperbarui!', 'success');
+          e.target.reset();
+        } else {
+          showToast(res.message || 'Password lama tidak sesuai.', 'error');
+        }
+      } catch (err) {
+        showToast('Gagal memperbarui password: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // RENDER DASHBOARD, GRAFIK, & TABEL REKAP
+    // =========================================================================
+    function getFilteredRecords(jenis = null) {
+      const q = (document.getElementById('global-search')?.value || '').trim().toLowerCase();
+      return state.records
+        .filter(r => r.periode === state.activePeriod)
+        .filter(r => !jenis || jenis === 'ALL' || r.jenis === jenis)
+        .filter(r => !q || r.tanggal.includes(q) || r.jenis.toLowerCase().includes(q))
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+    }
+
+    function renderAllViews() {
+      updateQuotaIndicators();
+      renderDashboard();
+      renderCategoryPage('PKB');
+      renderCategoryPage('BBNKB');
+      lucide.createIcons();
+    }
+
+    function updateQuotaIndicators() {
+      const pkbCount = state.records.filter(r => r.periode === state.activePeriod && r.jenis === 'PKB').length;
+      const bbnCount = state.records.filter(r => r.periode === state.activePeriod && r.jenis === 'BBNKB').length;
+      const periodLabel = formatPeriodLabel(state.activePeriod);
+
+      document.getElementById('sidebar-period-badge').textContent = periodLabel;
+      document.getElementById('sidebar-quota-text').textContent = `PKB: ${pkbCount}/${MAX_FILES_PER_PERIOD} • BBNKB: ${bbnCount}/${MAX_FILES_PER_PERIOD}`;
+      document.getElementById('mobile-cta-quota').textContent = `Terpakai: PKB ${pkbCount}/31 • BBNKB ${bbnCount}/31`;
+      document.getElementById('desktop-cta-quota').textContent = `PKB ${pkbCount}/31 • BBNKB ${bbnCount}/31`;
+      document.getElementById('scanner-quota-pill').textContent = `Terpakai: PKB ${pkbCount}/31 | BBNKB ${bbnCount}/31`;
+    }
+
+    function renderDashboard() {
+      const data = getFilteredRecords(state.dashFilter);
+      const sumPokok = data.reduce((s, r) => s + r.pokok, 0);
+      const sumDenda = data.reduce((s, r) => s + r.denda, 0);
+      const sumTotal = sumPokok + sumDenda;
+      const uniqueDays = new Set(data.map(r => r.tanggal)).size;
+      const validCount = data.filter(r => r.status === 'Valid').length;
+
+      document.getElementById('kpi-pokok').textContent = formatShortRp(sumPokok);
+      document.getElementById('kpi-pokok-pct').textContent = sumTotal ? ((sumPokok / sumTotal) * 100).toFixed(2) + '%' : '0.00%';
+      document.getElementById('kpi-denda').textContent = formatShortRp(sumDenda);
+      document.getElementById('kpi-denda-pct').textContent = sumTotal ? ((sumDenda / sumTotal) * 100).toFixed(2) + '%' : '0.00%';
+      document.getElementById('kpi-total').textContent = formatShortRp(sumTotal);
+      document.getElementById('kpi-valid-count').textContent = `${validCount}/${data.length} Valid`;
+      document.getElementById('kpi-days').textContent = uniqueDays;
+      document.getElementById('kpi-avg-day').textContent = 'Rata-rata: ' + formatShortRp(uniqueDays ? sumTotal / uniqueDays : 0);
+      document.getElementById('chart-period-label').textContent = 'Periode ' + formatPeriodLabel(state.activePeriod);
+
+      // Highlights (Tertinggi, Terendah, Scan Terbaru)
+      const hlEl = document.getElementById('dashboard-highlights');
+      if (!data.length) {
+        hlEl.innerHTML = `<div class="col-span-3 text-center py-6 text-xs text-[#9A96AD]">Belum ada data pada periode ${formatPeriodLabel(state.activePeriod)}.</div>`;
+      } else {
+        const sortedByTotal = [...data].sort((a, b) => b.total - a.total);
+        const highest = sortedByTotal[0];
+        const lowest = sortedByTotal[sortedByTotal.length - 1];
+        const latest = data[data.length - 1];
+
+        hlEl.innerHTML = `
+          <div class="bg-[#F8F8FC] rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-lg font-extrabold text-[#1E1B2E] tabular-nums">${formatShortRp(highest.total)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#E8F8F2] text-[#22B07D] text-[10px] font-bold">Tertinggi</span>
+            </div>
+            <div class="text-xs font-bold text-[#1E1B2E]">STS ${highest.jenis}</div>
+            <div class="text-[11px] text-[#9A96AD] mt-1 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${highest.tanggal}</div>
+          </div>
+          <div class="bg-[#F8F8FC] rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-lg font-extrabold text-[#1E1B2E] tabular-nums">${formatShortRp(lowest.total)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3EE] text-[#F27A54] text-[10px] font-bold">Terendah</span>
+            </div>
+            <div class="text-xs font-bold text-[#1E1B2E]">STS ${lowest.jenis}</div>
+            <div class="text-[11px] text-[#9A96AD] mt-1 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${lowest.tanggal}</div>
+          </div>
+          <div class="bg-[#F8F8FC] rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-lg font-extrabold text-[#8B46D9] tabular-nums">${formatShortRp(latest.total)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-[10px] font-bold">Terbaru</span>
+            </div>
+            <div class="text-xs font-bold text-[#1E1B2E]">STS ${latest.jenis}</div>
+            <div class="text-[11px] text-[#9A96AD] mt-1 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${latest.tanggal}</div>
+          </div>`;
+      }
+
+      renderCharts();
+      renderAnnualSummary();
+    }
+
+    /**
+     * Merender tabel dan total hitungan keseluruhan bulan Januari s.d. Desember
+     * berdasarkan tahun dari periode yang sedang aktif.
+     */
+    function renderAnnualSummary() {
+      const year = (state.activePeriod && state.activePeriod.includes('-'))
+        ? state.activePeriod.split('-')[0]
+        : String(new Date().getFullYear());
+
+      const yearRecords = state.records.filter(r => r.periode && r.periode.startsWith(year + '-'));
+
+      let sumPkbPokok = 0;
+      let sumPkbDenda = 0;
+      let sumBbnPokok = 0;
+      let sumBbnDenda = 0;
+      let sumAllTotal = 0;
+      let sumDays = 0;
+
+      const rowsHtml = BULAN_ID.map((monthName, idx) => {
+        const monthNum = String(idx + 1).padStart(2, '0');
+        const ym = `${year}-${monthNum}`;
+        const mRecs = yearRecords.filter(r => r.periode === ym);
+
+        const pkbRecs = mRecs.filter(r => r.jenis === 'PKB');
+        const bbnRecs = mRecs.filter(r => r.jenis === 'BBNKB');
+
+        const pkbPokok = pkbRecs.reduce((s, r) => s + (Number(r.pokok) || 0), 0);
+        const pkbDenda = pkbRecs.reduce((s, r) => s + (Number(r.denda) || 0), 0);
+        const bbnPokok = bbnRecs.reduce((s, r) => s + (Number(r.pokok) || 0), 0);
+        const bbnDenda = bbnRecs.reduce((s, r) => s + (Number(r.denda) || 0), 0);
+        const monthTotal = pkbPokok + pkbDenda + bbnPokok + bbnDenda;
+        const uniqueDays = new Set(mRecs.map(r => r.tanggal)).size;
+
+        sumPkbPokok += pkbPokok;
+        sumPkbDenda += pkbDenda;
+        sumBbnPokok += bbnPokok;
+        sumBbnDenda += bbnDenda;
+        sumAllTotal += monthTotal;
+        sumDays += uniqueDays;
+
+        const isActiveMonth = state.activePeriod === ym;
+        const hasData = monthTotal > 0;
+        const rowClass = isActiveMonth
+          ? 'bg-[#F4EEFE]/50 hover:bg-[#F4EEFE]/80 cursor-pointer transition-colors'
+          : 'hover:bg-[#F8F8FC] cursor-pointer transition-colors';
+
+        return `
+          <tr onclick="selectMonthFromAnnual('${ym}')" class="${rowClass}" title="Klik untuk melihat detail bulan ${monthName} ${year}">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <span class="font-bold ${isActiveMonth ? 'text-[#8B46D9]' : 'text-[#1E1B2E]'}">${monthName}</span>
+                ${isActiveMonth ? '<span class="px-2 py-0.5 rounded-full bg-[#8B46D9] text-white text-[9px] font-bold">Aktif</span>' : ''}
+              </div>
+            </td>
+            <td class="py-3 px-4 text-right ${pkbPokok ? 'text-[#1E1B2E]' : 'text-[#9A96AD]'}">${formatNum(pkbPokok)}</td>
+            <td class="py-3 px-4 text-right ${pkbDenda ? 'text-[#1E1B2E]' : 'text-[#9A96AD]'}">${formatNum(pkbDenda)}</td>
+            <td class="py-3 px-4 text-right ${bbnPokok ? 'text-[#1E1B2E]' : 'text-[#9A96AD]'}">${formatNum(bbnPokok)}</td>
+            <td class="py-3 px-4 text-right ${bbnDenda ? 'text-[#1E1B2E]' : 'text-[#9A96AD]'}">${formatNum(bbnDenda)}</td>
+            <td class="py-3 px-4 text-right font-bold ${hasData ? 'text-[#8B46D9]' : 'text-[#9A96AD]'}">${formatNum(monthTotal)}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${uniqueDays ? 'bg-[#E8F8F2] text-[#22B07D]' : 'bg-[#F8F8FC] text-[#9A96AD]'}">
+                ${uniqueDays} Hari
+              </span>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('annual-year-badge').textContent = `Tahun ${year}`;
+      document.getElementById('annual-pkb-total').textContent = 'Rp ' + formatNum(sumPkbPokok + sumPkbDenda);
+      document.getElementById('annual-bbnkb-total').textContent = 'Rp ' + formatNum(sumBbnPokok + sumBbnDenda);
+      document.getElementById('annual-grand-total').textContent = 'Rp ' + formatNum(sumAllTotal);
+      document.getElementById('annual-table-body').innerHTML = rowsHtml;
+
+      document.getElementById('annual-table-foot').innerHTML = `
+        <tr>
+          <td class="py-3.5 px-4 font-extrabold text-[#1E1B2E]">TOTAL KESELURUHAN (${year})</td>
+          <td class="py-3.5 px-4 text-right">${formatNum(sumPkbPokok)}</td>
+          <td class="py-3.5 px-4 text-right">${formatNum(sumPkbDenda)}</td>
+          <td class="py-3.5 px-4 text-right">${formatNum(sumBbnPokok)}</td>
+          <td class="py-3.5 px-4 text-right">${formatNum(sumBbnDenda)}</td>
+          <td class="py-3.5 px-4 text-right text-[#8B46D9] font-extrabold">${formatNum(sumAllTotal)}</td>
+          <td class="py-3.5 px-4 text-center">${sumDays} Hari</td>
+        </tr>`;
+    }
+
+    function selectMonthFromAnnual(ym) {
+      state.activePeriod = ym;
+      populatePeriodDropdown();
+      renderAllViews();
+      showToast(`Menampilkan periode ${formatPeriodLabel(ym)}`, 'info');
+    }
+
+    function renderCharts() {
+      const pkbList = state.records.filter(r => r.periode === state.activePeriod && r.jenis === 'PKB');
+      const bbnList = state.records.filter(r => r.periode === state.activePeriod && r.jenis === 'BBNKB');
+
+      // Kumpulkan seluruh tanggal unik yang ada pada periode aktif
+      const dateSet = new Set([...pkbList.map(r => r.tanggal), ...bbnList.map(r => r.tanggal)]);
+      const dates = Array.from(dateSet).sort();
+      const labels = dates.map(d => d.slice(8, 10)); // Tampilkan tanggal (01, 02, ...)
+
+      const pkbSeries = dates.map(d => {
+        const found = pkbList.find(r => r.tanggal === d);
+        return found ? +(found.total / 1e6).toFixed(2) : 0;
+      });
+      const bbnSeries = dates.map(d => {
+        const found = bbnList.find(r => r.tanggal === d);
+        return found ? +(found.total / 1e6).toFixed(2) : 0;
+      });
+
+      // 1. Spline Line Chart
+      const ctxLine = document.getElementById('trendLineChart').getContext('2d');
+      if (state.charts.line) state.charts.line.destroy();
+      state.charts.line = new Chart(ctxLine, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['-'],
+          datasets: [
+            {
+              label: 'PKB (Juta Rp)',
+              data: pkbSeries.length ? pkbSeries : [0],
+              borderColor: '#8B46D9',
+              backgroundColor: 'rgba(139, 70, 217, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.45,
+              pointRadius: 3,
+              pointBackgroundColor: '#8B46D9',
+              fill: true
+            },
+            {
+              label: 'BBNKB (Juta Rp)',
+              data: bbnSeries.length ? bbnSeries : [0],
+              borderColor: '#29A8DF',
+              backgroundColor: 'rgba(41, 168, 223, 0.06)',
+              borderWidth: 2.5,
+              tension: 0.45,
+              pointRadius: 3,
+              pointBackgroundColor: '#29A8DF',
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9A96AD', font: { size: 11 } } },
+            y: { grid: { color: '#EFEFF5' }, ticks: { color: '#9A96AD', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 2. Vertical Bar Chart (Komposisi)
+      const pkbPokok = +(pkbList.reduce((s, r) => s + r.pokok, 0) / 1e6).toFixed(1);
+      const pkbDenda = +(pkbList.reduce((s, r) => s + r.denda, 0) / 1e6).toFixed(1);
+      const bbnPokok = +(bbnList.reduce((s, r) => s + r.pokok, 0) / 1e6).toFixed(1);
+      const bbnDenda = +(bbnList.reduce((s, r) => s + r.denda, 0) / 1e6).toFixed(1);
+
+      const ctxBar = document.getElementById('compositionBarChart').getContext('2d');
+      if (state.charts.bar) state.charts.bar.destroy();
+      state.charts.bar = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: ['PKB Pokok', 'PKB Denda', 'BBNKB Pokok', 'BBNKB Denda'],
+          datasets: [{
+            data: [pkbPokok, pkbDenda, bbnPokok, bbnDenda],
+            backgroundColor: ['#8B46D9', '#DF82F6', '#29A8DF', '#A5DCF5'],
+            borderRadius: { topLeft: 12, topRight: 12 },
+            barThickness: 22
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9A96AD', font: { size: 10 } } },
+            y: { grid: { color: '#EFEFF5' }, ticks: { color: '#9A96AD', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderCategoryPage(jenis) {
+      const prefix = jenis.toLowerCase();
+      const list = getFilteredRecords(jenis);
+      const sumPokok = list.reduce((s, r) => s + r.pokok, 0);
+      const sumDenda = list.reduce((s, r) => s + r.denda, 0);
+      const sumTotal = sumPokok + sumDenda;
+      const periodLabel = formatPeriodLabel(state.activePeriod);
+
+      document.getElementById(`${prefix}-quota-badge`).textContent = `${list.length} / ${MAX_FILES_PER_PERIOD} Hari`;
+      document.getElementById(`${prefix}-subtitle`).textContent = `Periode Pembayaran: 01 s.d. 31 ${periodLabel}`;
+
+      // Render 4 Statistik Cards
+      const sortedTotal = [...list].sort((a, b) => b.total - a.total);
+      const maxItem = sortedTotal[0];
+      const minItem = sortedTotal[sortedTotal.length - 1];
+      const avg = list.length ? sumTotal / list.length : 0;
+
+      document.getElementById(`${prefix}-stats-grid`).innerHTML = `
+        <div class="bg-white rounded-2xl p-4 shadow-soft">
+          <div class="text-[11px] text-[#9A96AD] font-medium">Total Pendapatan ${jenis}</div>
+          <div class="text-base sm:text-lg font-extrabold text-[#1E1B2E] mt-1 tabular-nums">Rp ${formatNum(sumTotal)}</div>
+          <div class="text-[11px] text-[#22B07D] font-semibold mt-1">Pokok: ${sumTotal ? ((sumPokok / sumTotal) * 100).toFixed(2) : 0}%</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-soft">
+          <div class="text-[11px] text-[#9A96AD] font-medium">Rata-rata per Hari</div>
+          <div class="text-base sm:text-lg font-extrabold text-[#1E1B2E] mt-1 tabular-nums">Rp ${formatNum(Math.round(avg))}</div>
+          <div class="text-[11px] text-[#524E66] mt-1">${list.length} Hari Transaksi</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-soft">
+          <div class="text-[11px] text-[#9A96AD] font-medium">Penerimaan Tertinggi</div>
+          <div class="text-base sm:text-lg font-extrabold text-[#8B46D9] mt-1 tabular-nums">${maxItem ? 'Rp ' + formatNum(maxItem.total) : '-'}</div>
+          <div class="text-[11px] text-[#9A96AD] mt-1">${maxItem ? maxItem.tanggal : '-'}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-soft">
+          <div class="text-[11px] text-[#9A96AD] font-medium">Penerimaan Terendah</div>
+          <div class="text-base sm:text-lg font-extrabold text-[#29A8DF] mt-1 tabular-nums">${minItem ? 'Rp ' + formatNum(minItem.total) : '-'}</div>
+          <div class="text-[11px] text-[#9A96AD] mt-1">${minItem ? minItem.tanggal : '-'}</div>
+        </div>`;
+
+      // Render Table Body & Footer
+      const tbody = document.getElementById(`${prefix}-table-body`);
+      const tfoot = document.getElementById(`${prefix}-table-foot`);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-xs text-[#9A96AD]">Belum ada data STS ${jenis} pada periode ${periodLabel}.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, i) => {
+        const contrib = sumTotal ? ((r.total / sumTotal) * 100).toFixed(2) : '0.00';
+        const dendaRatio = r.total ? ((r.denda / r.total) * 100).toFixed(2) : '0.00';
+        const badge = r.status === 'Valid'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-[#E8F8F2] text-[#22B07D] text-[10px] font-bold">Valid</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-[#FFF3EE] text-[#F27A54] text-[10px] font-bold">Perlu Cek</span>';
+
+        return `
+          <tr class="hover:bg-[#F8F8FC] transition-colors">
+            <td class="py-3 px-4 text-[#9A96AD]">${i + 1}</td>
+            <td class="py-3 px-4 font-semibold text-[#1E1B2E]">${r.tanggal}</td>
+            <td class="py-3 px-4 text-right">${formatNum(r.pokok)}</td>
+            <td class="py-3 px-4 text-right">${formatNum(r.denda)}</td>
+            <td class="py-3 px-4 text-right font-bold text-[#1E1B2E]">${formatNum(r.total)}</td>
+            <td class="py-3 px-4 text-right">${contrib}%</td>
+            <td class="py-3 px-4 text-right">${dendaRatio}%</td>
+            <td class="py-3 px-4 text-center">${badge}</td>
+            <td class="py-3 px-4 text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="openEditModal('${r.id}')" class="p-1.5 rounded-lg bg-[#F4EEFE] text-[#8B46D9] hover:bg-[#8B46D9] hover:text-white transition-all" title="Edit">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="confirmDeleteRecord('${r.id}')" class="p-1.5 rounded-lg bg-[#FFF3EE] text-[#F27A54] hover:bg-[#F27A54] hover:text-white transition-all" title="Hapus">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      const totalDendaRatio = sumTotal ? ((sumDenda / sumTotal) * 100).toFixed(2) : '0.00';
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="py-3.5 px-4">JUMLAH TOTAL</td>
+          <td class="py-3.5 px-4 text-right">${formatNum(sumPokok)}</td>
+          <td class="py-3.5 px-4 text-right">${formatNum(sumDenda)}</td>
+          <td class="py-3.5 px-4 text-right text-[#8B46D9]">${formatNum(sumTotal)}</td>
+          <td class="py-3.5 px-4 text-right">100.00%</td>
+          <td class="py-3.5 px-4 text-right">${totalDendaRatio}%</td>
+          <td colspan="2"></td>
+        </tr>`;
+    }
+
+    // =========================================================================
+    // EKSPOR EXCEL (.XLSX) — 2 SHEET PERSIS TEMPLATE DENGAN RUMUS AKTIF
+    // =========================================================================
+    async function exportToExcel(jenis) {
+      const list = state.records
+        .filter(r => r.periode === state.activePeriod && r.jenis === jenis)
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+
+      if (!list.length) {
+        showToast(`Tidak ada data ${jenis} pada periode ${formatPeriodLabel(state.activePeriod)} untuk diunduh.`, 'warning');
+        return;
+      }
+
+      if (typeof ExcelJS === 'undefined') {
+        showToast('Library ExcelJS belum siap. Coba muat ulang halaman.', 'error');
+        return;
+      }
+
+      try {
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'STS Scanner Bapenda Gorontalo';
+        wb.created = new Date();
+
+        const [yearStr, monthStr] = state.activePeriod.split('-');
+        const monthName = BULAN_ID[parseInt(monthStr, 10) - 1] || monthStr;
+        const lastDay = new Date(parseInt(yearStr, 10), parseInt(monthStr, 10), 0).getDate();
+        const isPKB = jenis === 'PKB';
+        const headerFillColor = isPKB ? 'FF1F4E78' : 'FF1B5E20';
+        const subFillColor = isPKB ? 'FFD9E1F2' : 'FFE2EFDA';
+
+        const lastDataRow = 5 + list.length;
+        const totalRow = lastDataRow + 1;
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFBFBFBF' } },
+          left: { style: 'thin', color: { argb: 'FFBFBFBF' } },
+          bottom: { style: 'thin', color: { argb: 'FFBFBFBF' } },
+          right: { style: 'thin', color: { argb: 'FFBFBFBF' } }
+        };
+
+        // -------------------------------------------------------------------
+        // SHEET 1: Ringkasan
+        // -------------------------------------------------------------------
+        const ws1 = wb.addWorksheet('Ringkasan');
+        ws1.columns = [
+          { width: 4 }, { width: 16 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 22 }, { width: 18 }
+        ];
+
+        ws1.mergeCells('B2:G2');
+        ws1.getCell('B2').value = isPKB
+          ? 'REKAPITULASI PENDAPATAN PAJAK KENDARAAN BERMOTOR (PKB)'
+          : 'REKAPITULASI PENDAPATAN BEA BALIK NAMA KENDARAAN BERMOTOR (BBNKB)';
+        ws1.getCell('B2').font = { name: 'Calibri', size: 14, bold: true, color: { argb: headerFillColor } };
+
+        ws1.mergeCells('B3:G3');
+        ws1.getCell('B3').value = `${state.settings.instansi} | Periode Pembayaran: 01 s.d. ${lastDay} ${monthName} ${yearStr}`;
+        ws1.getCell('B3').font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF555555' } };
+
+        // Tabel 1: RINGKASAN REKAPITULASI UTAMA
+        ws1.mergeCells('B5:G5');
+        ws1.getCell('B5').value = 'RINGKASAN REKAPITULASI UTAMA';
+        ws1.getCell('B5').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        ws1.getCell('B5').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerFillColor } };
+
+        ws1.mergeCells('B6:E6');
+        ws1.getCell('B6').value = 'Uraian Pendapatan';
+        ws1.getCell('F6').value = 'Jumlah (Rp)';
+        ws1.getCell('G6').value = 'Proporsi (%)';
+        ['B6', 'F6', 'G6'].forEach(ref => {
+          const c = ws1.getCell(ref);
+          c.font = { bold: true };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: subFillColor } };
+          c.alignment = { horizontal: ref === 'B6' ? 'left' : 'right', vertical: 'middle' };
+        });
+
+        // Row 7: Pokok
+        ws1.mergeCells('B7:E7');
+        ws1.getCell('B7').value = isPKB ? 'REKAP PENDAPATAN PAJAK KENDARAAN BERMOTOR' : 'REKAP PENDAPATAN BBNKB';
+        ws1.getCell('F7').value = { formula: `SUM(Rincian_Harian!C6:C${lastDataRow})` };
+        ws1.getCell('F7').numFmt = '#,##0';
+        ws1.getCell('G7').value = { formula: 'IF($F$9=0,0,F7/$F$9)' };
+        ws1.getCell('G7').numFmt = '0.00%';
+
+        // Row 8: Denda
+        ws1.mergeCells('B8:E8');
+        ws1.getCell('B8').value = isPKB ? 'REKAP PENDAPATAN DENDA PAJAK KENDARAAN BERMOTOR' : 'REKAP PENDAPATAN DENDA BBNKB';
+        ws1.getCell('F8').value = { formula: `SUM(Rincian_Harian!D6:D${lastDataRow})` };
+        ws1.getCell('F8').numFmt = '#,##0';
+        ws1.getCell('G8').value = { formula: 'IF($F$9=0,0,F8/$F$9)' };
+        ws1.getCell('G8').numFmt = '0.00%';
+
+        // Row 9: Total
+        ws1.mergeCells('B9:E9');
+        ws1.getCell('B9').value = isPKB ? 'TOTAL PENDAPATAN PKB & DENDA' : 'TOTAL PENDAPATAN BBNKB & DENDA';
+        ws1.getCell('F9').value = { formula: 'F7+F8' };
+        ws1.getCell('F9').numFmt = '#,##0';
+        ws1.getCell('G9').value = { formula: 'IF($F$9=0,0,F9/$F$9)' };
+        ws1.getCell('G9').numFmt = '0.00%';
+        ['B9', 'F9', 'G9'].forEach(ref => {
+          ws1.getCell(ref).font = { bold: true };
+          ws1.getCell(ref).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: subFillColor } };
+        });
+
+        // Border Tabel 1
+        for (let r = 6; r <= 9; r++) {
+          for (let c = 2; c <= 7; c++) ws1.getCell(r, c).border = thinBorder;
+        }
+
+        // Tabel 2: STATISTIK PENERIMAAN HARIAN
+        ws1.mergeCells('B11:G11');
+        ws1.getCell('B11').value = 'STATISTIK PENERIMAAN HARIAN';
+        ws1.getCell('B11').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        ws1.getCell('B11').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerFillColor } };
+
+        ws1.mergeCells('B12:E12');
+        ws1.getCell('B12').value = 'Indikator';
+        ws1.getCell('F12').value = 'Nilai';
+        ws1.getCell('G12').value = 'Keterangan';
+        ['B12', 'F12', 'G12'].forEach(ref => {
+          const c = ws1.getCell(ref);
+          c.font = { bold: true };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: subFillColor } };
+          c.alignment = { horizontal: ref === 'B12' ? 'left' : 'right' };
+        });
+
+        const statRows = [
+          [13, 'Jumlah Hari Transaksi', { formula: `COUNTA(Rincian_Harian!B6:B${lastDataRow})` }, '#,##0', 'Hari'],
+          [14, 'Rata-rata Total Penerimaan per Hari', { formula: `AVERAGE(Rincian_Harian!E6:E${lastDataRow})` }, '#,##0', isPKB ? 'PKB + Denda' : 'BBNKB + Denda'],
+          [15, 'Penerimaan Harian Tertinggi', { formula: `MAX(Rincian_Harian!E6:E${lastDataRow})` }, '#,##0', { formula: `TEXT(INDEX(Rincian_Harian!B6:B${lastDataRow},MATCH(F15,Rincian_Harian!E6:E${lastDataRow},0)),"yyyy-mm-dd")` }],
+          [16, 'Penerimaan Harian Terendah', { formula: `MIN(Rincian_Harian!E6:E${lastDataRow})` }, '#,##0', { formula: `TEXT(INDEX(Rincian_Harian!B6:B${lastDataRow},MATCH(F16,Rincian_Harian!E6:E${lastDataRow},0)),"yyyy-mm-dd")` }]
+        ];
+
+        statRows.forEach(([rowIdx, label, valFormula, fmt, ket]) => {
+          ws1.mergeCells(`B${rowIdx}:E${rowIdx}`);
+          ws1.getCell(`B${rowIdx}`).value = label;
+          ws1.getCell(`F${rowIdx}`).value = valFormula;
+          ws1.getCell(`F${rowIdx}`).numFmt = fmt;
+          ws1.getCell(`G${rowIdx}`).value = ket;
+          ws1.getCell(`G${rowIdx}`).alignment = { horizontal: 'right' };
+          for (let c = 2; c <= 7; c++) ws1.getCell(rowIdx, c).border = thinBorder;
+        });
+
+        // -------------------------------------------------------------------
+        // SHEET 2: Rincian_Harian
+        // -------------------------------------------------------------------
+        const ws2 = wb.addWorksheet('Rincian_Harian');
+        ws2.columns = [
+          { width: 7 }, { width: 20 }, { width: 24 }, { width: 24 }, { width: 24 }, { width: 16 }, { width: 16 }
+        ];
+
+        ws2.mergeCells('A2:G2');
+        ws2.getCell('A2').value = `RINCIAN REKAPITULASI PENDAPATAN ${jenis} PER TANGGAL PEMBAYARAN`;
+        ws2.getCell('A2').font = { name: 'Calibri', size: 13, bold: true, color: { argb: headerFillColor } };
+
+        ws2.mergeCells('A3:G3');
+        ws2.getCell('A3').value = `Sumber: Surat Tanda Setoran (STS) Gabungan — Bapenda Provinsi Gorontalo (Periode 01 s.d. ${lastDay} ${monthName} ${yearStr})`;
+        ws2.getCell('A3').font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF555555' } };
+
+        const headers = [
+          'No',
+          'Tanggal Pembayaran',
+          `Pendapatan ${jenis} (Rp)`,
+          `Pendapatan Denda ${jenis} (Rp)`,
+          'Total Pendapatan (Rp)',
+          'Kontribusi (%)',
+          'Rasio Denda (%)'
+        ];
+
+        headers.forEach((h, idx) => {
+          const cell = ws2.getCell(5, idx + 1);
+          cell.value = h;
+          cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerFillColor } };
+          cell.alignment = { horizontal: idx <= 1 ? 'center' : 'right', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+        ws2.getRow(5).height = 26;
+
+        list.forEach((item, idx) => {
+          const r = 6 + idx;
+          const [y, m, d] = item.tanggal.split('-').map(Number);
+          const dateObj = new Date(Date.UTC(y, m - 1, d));
+
+          ws2.getCell(r, 1).value = idx + 1;
+          ws2.getCell(r, 1).alignment = { horizontal: 'center' };
+
+          ws2.getCell(r, 2).value = dateObj;
+          ws2.getCell(r, 2).numFmt = 'yyyy-mm-dd';
+          ws2.getCell(r, 2).alignment = { horizontal: 'center' };
+
+          ws2.getCell(r, 3).value = item.pokok;
+          ws2.getCell(r, 3).numFmt = '#,##0';
+
+          ws2.getCell(r, 4).value = item.denda;
+          ws2.getCell(r, 4).numFmt = '#,##0';
+
+          ws2.getCell(r, 5).value = { formula: `C${r}+D${r}` };
+          ws2.getCell(r, 5).numFmt = '#,##0';
+
+          ws2.getCell(r, 6).value = { formula: `IF($E$${totalRow}=0,0,E${r}/$E$${totalRow})` };
+          ws2.getCell(r, 6).numFmt = '0.00%';
+
+          ws2.getCell(r, 7).value = { formula: `IF(E${r}=0,0,D${r}/E${r})` };
+          ws2.getCell(r, 7).numFmt = '0.00%';
+
+          for (let c = 1; c <= 7; c++) ws2.getCell(r, c).border = thinBorder;
+        });
+
+        // Baris JUMLAH TOTAL
+        ws2.mergeCells(`A${totalRow}:B${totalRow}`);
+        ws2.getCell(totalRow, 1).value = 'JUMLAH TOTAL';
+        ws2.getCell(totalRow, 1).alignment = { horizontal: 'center' };
+        ws2.getCell(totalRow, 3).value = { formula: `SUM(C6:C${lastDataRow})` };
+        ws2.getCell(totalRow, 3).numFmt = '#,##0';
+        ws2.getCell(totalRow, 4).value = { formula: `SUM(D6:D${lastDataRow})` };
+        ws2.getCell(totalRow, 4).numFmt = '#,##0';
+        ws2.getCell(totalRow, 5).value = { formula: `SUM(E6:E${lastDataRow})` };
+        ws2.getCell(totalRow, 5).numFmt = '#,##0';
+        ws2.getCell(totalRow, 6).value = { formula: `SUM(F6:F${lastDataRow})` };
+        ws2.getCell(totalRow, 6).numFmt = '0.00%';
+        ws2.getCell(totalRow, 7).value = { formula: `IF(E${totalRow}=0,0,D${totalRow}/E${totalRow})` };
+        ws2.getCell(totalRow, 7).numFmt = '0.00%';
+
+        for (let c = 1; c <= 7; c++) {
+          const cell = ws2.getCell(totalRow, c);
+          cell.font = { bold: true };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: subFillColor } };
+          cell.border = thinBorder;
+        }
+
+        // Trigger Download Blob
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const fileName = `Rekap_Pendapatan_${jenis}_${monthName}_${yearStr}.xlsx`;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        showToast(`Berhasil mengunduh ${fileName}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat file Excel: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // HELPER UI (LOG SESI, MODAL KONFIRMASI, TOAST, FORMATTER)
+    // =========================================================================
+    function addSessionLog(entry) {
+      state.sessionLogs.unshift(entry);
+      const container = document.getElementById('scan-session-list');
+      container.innerHTML = state.sessionLogs.map(item => {
+        if (item.status === 'success') {
+          const d = item.data;
+          const valid = (d.jumlah_pendapatan + d.jumlah_denda) === d.jumlah_total;
+          return `
+            <div class="p-3 rounded-2xl bg-[#F8F8FC] border border-[#EFEFF5] flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-[#F4EEFE] text-[#8B46D9] text-[10px] font-bold">${d.jenis_dokumen}</span>
+                  <span class="text-xs font-bold text-[#1E1B2E]">${d.tanggal_pembayaran}</span>
+                  <span class="px-2 py-0.5 rounded-full ${valid ? 'bg-[#E8F8F2] text-[#22B07D]' : 'bg-[#FFF3EE] text-[#F27A54]'} text-[10px] font-bold">${valid ? 'Valid' : 'Perlu Cek'}</span>
+                </div>
+                <div class="text-[11px] text-[#9A96AD] truncate mt-0.5">${item.file}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold text-[#1E1B2E] tabular-nums">Rp ${formatNum(d.jumlah_total)}</div>
+                <div class="text-[10px] text-[#9A96AD] tabular-nums">Denda: ${formatNum(d.jumlah_denda)}</div>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="p-3 rounded-2xl bg-[#FFF3EE] border border-[#F27A54]/20 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[#1E1B2E] truncate">${item.file}</span>
+            <span class="text-[11px] text-[#F27A54] font-semibold shrink-0">${item.message}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function clearSessionLog() {
+      state.sessionLogs = [];
+      document.getElementById('scan-session-list').innerHTML =
+        '<div class="text-center py-8 text-xs text-[#9A96AD] bg-[#F8F8FC] rounded-2xl">Belum ada file yang dipindai pada sesi ini.</div>';
+    }
+
+    function showConfirmModal(title, desc, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      modal.classList.remove('hidden');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => modal.classList.add('hidden');
+      okBtn.onclick = () => { cleanup(); if (onConfirm) onConfirm(); };
+      cancelBtn.onclick = cleanup;
+      lucide.createIcons();
+    }
+
+    function askDuplicateResolution(extracted, fileName) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = 'Tanggal Pembayaran Duplikat!';
+        document.getElementById('confirm-desc').textContent =
+          `Data STS ${extracted.jenis_dokumen} tanggal ${extracted.tanggal_pembayaran} (${fileName}) sudah ada. Timpa data lama dengan angka baru (Rp ${formatNum(extracted.jumlah_total)})?`;
+        modal.classList.remove('hidden');
+
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+        okBtn.textContent = 'Timpa Data Lama';
+        cancelBtn.textContent = 'Lewati';
+
+        okBtn.onclick = () => {
+          modal.classList.add('hidden');
+          okBtn.textContent = 'Ya, Lanjutkan';
+          cancelBtn.textContent = 'Batal';
+          resolve(true);
+        };
+        cancelBtn.onclick = () => {
+          modal.classList.add('hidden');
+          okBtn.textContent = 'Ya, Lanjutkan';
+          cancelBtn.textContent = 'Batal';
+          resolve(false);
+        };
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-[#1E1B2E] text-white border-l-4 border-[#22B07D]',
+        error: 'bg-[#1E1B2E] text-white border-l-4 border-[#F27A54]',
+        warning: 'bg-[#1E1B2E] text-white border-l-4 border-[#F27A54]',
+        info: 'bg-[#1E1B2E] text-white border-l-4 border-[#8B46D9]'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-glow text-xs font-medium flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function cleanNumber(str) {
+      return parseInt(String(str || '0').replace(/[^\d]/g, ''), 10) || 0;
+    }
+
+    function formatNum(num) {
+      return (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatShortRp(num) {
+      const n = Number(num) || 0;
+      if (n >= 1e9) return 'Rp ' + (n / 1e9).toFixed(2).replace('.', ',') + ' M';
+      if (n >= 1e6) return 'Rp ' + (n / 1e6).toFixed(1).replace('.', ',') + ' Jt';
+      return 'Rp ' + formatNum(Math.round(n));
+    }
+
+    function formatPeriodLabel(ym) {
+      if (!ym || !ym.includes('-')) return ym || '-';
+      const [y, m] = ym.split('-');
+      return `${BULAN_ID[parseInt(m, 10) - 1] || m} ${y}`;
+    }
+
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+  </script>
+</body>
+</html>
